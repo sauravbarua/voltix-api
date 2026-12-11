@@ -1,0 +1,8 @@
+saveExact: true
+engineStrict: true
+
+# Dependency build scripts: only `true` entries may run.
+allowBuilds:
+  '@swc/core': true # checks/installs the native SWC binding (Vitest transform)
+  esbuild: true # installs its platform binary (used by drizzle-kit)
+  '@scarf/scarf': false # install analytics pulled in by swagger-ui-dist
