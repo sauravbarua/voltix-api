@@ -1,0 +1,136 @@
+import { product, type SeedProduct, variant as v } from './seed.types';
+
+const uhd = (panel: string, refresh_rate: number) => ({ panel, resolution: '4K', refresh_rate });
+
+export const screenAudioProducts: SeedProduct[] = [
+  product('LG', 'tv-oled', 'LG OLED C5', 'Noirs profonds et fonctions gaming.', uhd('OLED', 120), [
+    v(109900, 6, { screen_size: 42 }, 139900),
+    v(129900, 9, { screen_size: 48 }),
+    v(149900, 12, { screen_size: 55 }, 199900),
+    v(199900, 4, { screen_size: 65 }, 269900),
+  ]),
+  product('LG', 'tv-oled', 'LG OLED B5', "L'OLED à prix plus accessible.", uhd('OLED', 120), [
+    v(119900, 8, { screen_size: 55 }, 159900),
+    v(159900, 3, { screen_size: 65 }, 219900),
+  ]),
+  product(
+    'Samsung',
+    'tv-oled',
+    'Samsung OLED S90F',
+    'Couleurs éclatantes et image fluide.',
+    uhd('OLED', 120),
+    [v(159900, 7, { screen_size: 55 }, 199900), v(219900, 2, { screen_size: 65 }, 269900)],
+  ),
+  product(
+    'Samsung',
+    'tv-qled-led',
+    'Samsung Neo QLED QN90F',
+    'Très lumineux, idéal en plein jour.',
+    uhd('Mini LED', 120),
+    [v(169900, 5, { screen_size: 55 }), v(229900, 0, { screen_size: 65 })],
+  ),
+  product(
+    'Samsung',
+    'tv-qled-led',
+    'Samsung QLED Q7F',
+    'La 4K pour toute la famille.',
+    uhd('QLED', 60),
+    [v(59900, 24, { screen_size: 55 }, 79900), v(79900, 13, { screen_size: 65 }, 99900)],
+  ),
+  product(
+    'LG',
+    'tv-qled-led',
+    'LG UHD UT80',
+    'Une télévision connectée simple et efficace.',
+    uhd('LED', 60),
+    [v(34900, 31, { screen_size: 43 }), v(44900, 18, { screen_size: 55 }, 54900)],
+  ),
+
+  product(
+    'LG',
+    'ecrans-pc',
+    'LG UltraGear 27GR95QE',
+    'Écran gaming OLED très réactif.',
+    { screen_size: 26.5, panel: 'OLED', resolution: 'WQHD', refresh_rate: 240 },
+    [v(69900, 6, {}, 99900)],
+  ),
+  product(
+    'Samsung',
+    'ecrans-pc',
+    'Samsung Odyssey G5 27',
+    'Écran incurvé pour le jeu.',
+    { screen_size: 27, panel: 'LED', resolution: 'WQHD', refresh_rate: 165 },
+    [v(24900, 22, {}, 32900)],
+  ),
+  product(
+    'Acer',
+    'ecrans-pc',
+    'Acer Nitro VG240Y',
+    'Un premier écran gaming abordable.',
+    { screen_size: 23.8, panel: 'LED', resolution: 'Full HD', refresh_rate: 165 },
+    [v(12900, 45)],
+  ),
+  product(
+    'ASUS',
+    'ecrans-pc',
+    'ASUS ProArt PA278CV',
+    'Pensé pour la retouche et le design.',
+    { screen_size: 27, panel: 'LED', resolution: 'WQHD', refresh_rate: 75 },
+    [v(32900, 9)],
+  ),
+
+  product(
+    'Apple',
+    'ecouteurs-sans-fil',
+    'AirPods Pro 3',
+    'Réduction de bruit dans un petit format.',
+    { noise_cancelling: true },
+    [v(24900, 50, { color: 'Blanc' })],
+  ),
+  product(
+    'Apple',
+    'ecouteurs-sans-fil',
+    'AirPods 4',
+    'Des écouteurs légers pour tous les jours.',
+    { noise_cancelling: false },
+    [v(14900, 42, { color: 'Blanc' })],
+  ),
+  product(
+    'Samsung',
+    'ecouteurs-sans-fil',
+    'Galaxy Buds3 Pro',
+    'Son détaillé et réduction de bruit.',
+    { noise_cancelling: true },
+    [v(17900, 16, { color: 'Argent' }, 24900), v(17900, 4, { color: 'Blanc' }, 24900)],
+  ),
+  product(
+    'Apple',
+    'casques-audio',
+    'AirPods Max',
+    'Casque circum-aural haut de gamme.',
+    { noise_cancelling: true, connectivity: 'Bluetooth' },
+    [v(57900, 6, { color: 'Minuit' }), v(57900, 1, { color: 'Orange' })],
+  ),
+  product(
+    'Microsoft',
+    'casques-audio',
+    'Surface Headphones 2+',
+    'Casque confortable pour les réunions.',
+    { noise_cancelling: true, connectivity: 'Bluetooth' },
+    [v(22900, 0, { color: 'Noir' })],
+  ),
+  product(
+    'ASUS',
+    'casques-audio',
+    'ASUS ROG Delta II',
+    'Casque gaming sans fil.',
+    { noise_cancelling: false, connectivity: 'Sans fil 2,4 GHz et Bluetooth' },
+    [v(22900, 11, { color: 'Noir' })],
+  ),
+  product('LG', 'enceintes', 'LG XBOOM Go XG2T', 'Petite enceinte nomade.', {}, [
+    v(3900, 38, { color: 'Noir' }, 4900),
+  ]),
+  product('Samsung', 'enceintes', 'Samsung HW-Q800F', 'Barre de son avec caisson de basses.', {}, [
+    v(54900, 7, { color: 'Noir' }, 69900),
+  ]),
+];
