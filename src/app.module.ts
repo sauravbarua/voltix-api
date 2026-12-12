@@ -10,6 +10,7 @@ import { BrandsModule } from './modules/brands/brands.module';
 import { CatalogModule } from './modules/catalog/catalog.module';
 import { CategoriesModule } from './modules/categories/categories.module';
 import { HealthModule } from './modules/health/health.module';
+import { InventoryModule } from './modules/inventory/inventory.module';
 import { ProductsModule } from './modules/products/products.module';
 import { SearchModule } from './modules/search/search.module';
 
@@ -20,6 +21,7 @@ import { SearchModule } from './modules/search/search.module';
     ThrottlerModule.forRoot({ throttlers: [{ ttl: 60_000, limit: 100 }] }),
     DatabaseModule,
     HealthModule,
+    InventoryModule,
     CategoriesModule,
     BrandsModule,
     ProductsModule,
