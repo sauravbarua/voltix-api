@@ -7,7 +7,15 @@
     { "key": "baseUrl", "value": "http://localhost:4000/api/v1" },
     { "key": "origin", "value": "http://localhost:3000" },
     { "key": "customerToken", "value": "" },
-    { "key": "adminToken", "value": "" }
+    { "key": "adminToken", "value": "" },
+    { "key": "categorySlug", "value": "" },
+    { "key": "brandSlug", "value": "" },
+    { "key": "productSlug", "value": "" },
+    { "key": "variantId", "value": "" },
+    { "key": "cartItemId", "value": "" },
+    { "key": "addressId", "value": "" },
+    { "key": "orderId", "value": "" },
+    { "key": "reviewId", "value": "" }
   ],
   "event": [
     {
@@ -39,7 +47,86 @@
               }
             }
           ]
-        }
+        },
+        { "name": "Home", "request": { "method": "GET", "url": "{{baseUrl}}/home" } },
+        {
+          "name": "Category tree",
+          "request": { "method": "GET", "url": "{{baseUrl}}/categories/tree" },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const roots = pm.response.json().items;",
+                  "pm.collectionVariables.set('categorySlug', roots[0].children[0].slug);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Category detail",
+          "request": { "method": "GET", "url": "{{baseUrl}}/categories/{{categorySlug}}" }
+        },
+        {
+          "name": "Brands",
+          "request": { "method": "GET", "url": "{{baseUrl}}/brands" },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.set('brandSlug', pm.response.json().items[0].slug);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Brand detail",
+          "request": { "method": "GET", "url": "{{baseUrl}}/brands/{{brandSlug}}" }
+        },
+        {
+          "name": "Products (listing)",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/products?category={{categorySlug}}&sort=price_asc&page=1&pageSize=24"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const items = pm.response.json().items;",
+                  "if (items.length > 0) pm.collectionVariables.set('productSlug', items[0].slug);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Product detail",
+          "request": { "method": "GET", "url": "{{baseUrl}}/products/{{productSlug}}" },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.set('variantId', pm.response.json().defaultVariantId);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Related products",
+          "request": { "method": "GET", "url": "{{baseUrl}}/products/{{productSlug}}/related" }
+        },
+        { "name": "Sitemap", "request": { "method": "GET", "url": "{{baseUrl}}/sitemap" } }
       ]
     },
     { "name": "Auth", "item": [] },
