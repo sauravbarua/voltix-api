@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { InjectDrizzle } from '@nestjs/drizzle';
-import { and, asc, count, desc, eq, inArray, ne, type SQL, sql } from 'drizzle-orm';
+import { and, asc, eq, inArray, ne, sql } from 'drizzle-orm';
 import { AppError } from '../../common/errors/app-error';
 import type { Database } from '../../database/database.type';
 import {
@@ -12,24 +12,14 @@ import {
   products,
   variantAttributeValues,
 } from '../../database/schema';
-import type { ProductCard, ProductDetail, ProductListing } from '../catalog/catalog.types';
+import type { ProductCard, ProductDetail } from '../catalog/catalog.types';
 import { toImageRef } from '../catalog/image-ref';
 import { CategoriesService } from '../categories/categories.service';
 import type { CategoryIndex } from '../categories/category-index';
-import type { ListingSort, ListProductsQuery } from './list-products.query';
 import { ProductCardService } from './product-card.service';
 import { buildProductDetail } from './product-detail';
 
 const RELATED_LIMIT = 8;
-
-// id is the stable tie-break; each order matches an index from Phase 2.
-// ACTIVE products always have published_at (Phase 14 sets it on activation).
-const LISTING_ORDER: Record<ListingSort, SQL[]> = {
-  newest: [desc(products.publishedAt), asc(products.id)],
-  price_asc: [asc(products.minPriceCents), asc(products.id)],
-  price_desc: [desc(products.minPriceCents), desc(products.id)],
-  rating_desc: [sql`${products.ratingAverage} desc nulls last`, asc(products.id)],
-};
 
 @Injectable()
 export class ProductsService {
@@ -38,34 +28,6 @@ export class ProductsService {
     private readonly categories: CategoriesService,
     private readonly cards: ProductCardService,
   ) {}
-
-  async list(query: ListProductsQuery): Promise<ProductListing> {
-    const { page, pageSize } = query;
-    const scope = await this.categories.scope(query.category);
-    const brandIds = await this.resolveBrandIds(query.brand);
-    if (scope.categoryIds.length === 0 || brandIds?.length === 0) {
-      return { items: [], page, pageSize, total: 0, category: scope.category };
-    }
-
-    const where = and(
-      eq(products.status, 'ACTIVE'),
-      inArray(products.categoryId, scope.categoryIds),
-      brandIds && inArray(products.brandId, brandIds),
-    );
-    const [[{ total }], pageRows] = await Promise.all([
-      this.db.select({ total: count() }).from(products).where(where),
-      this.db
-        .select({ id: products.id })
-        .from(products)
-        .where(where)
-        .orderBy(...LISTING_ORDER[query.sort])
-        .limit(pageSize)
-        .offset((page - 1) * pageSize),
-    ]);
-
-    const items = await this.cards.byIds(pageRows.map((row) => row.id));
-    return { items, page, pageSize, total, category: scope.category };
-  }
 
   async detail(slug: string): Promise<ProductDetail> {
     const { product, brand, index } = await this.findVisible(slug);
@@ -174,15 +136,6 @@ export class ProductsService {
       )
       .limit(RELATED_LIMIT);
     return { items: await this.cards.byIds(rows.map((row) => row.id)) };
-  }
-
-  private async resolveBrandIds(slugs: string[] | undefined): Promise<string[] | undefined> {
-    if (!slugs || slugs.length === 0) return undefined;
-    const rows = await this.db
-      .select({ id: brands.id })
-      .from(brands)
-      .where(inArray(brands.slug, slugs));
-    return rows.map((row) => row.id);
   }
 
   private async findVisible(slug: string): Promise<{

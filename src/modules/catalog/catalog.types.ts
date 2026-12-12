@@ -100,13 +100,74 @@ export interface BrandSummary extends BrandRef {
   productCount: number;
 }
 
-/** Phase 4 adds `facets` and `appliedFilters` to complete the ListingResponse contract. */
+export interface FacetValue {
+  value: string;
+  label: string;
+  count: number;
+  swatchHex?: string | null;
+}
+
+export interface AttributeFacet {
+  key: string;
+  label: string;
+  type: AttributeType;
+  unit: string | null;
+  scope: 'PRODUCT' | 'VARIANT';
+  values?: FacetValue[];
+  range?: { min: number; max: number };
+}
+
+export interface ListingFacets {
+  brands: FacetValue[];
+  price: { min: Money; max: Money };
+  inStockCount: number;
+  ratings: { min: number; count: number }[];
+  attributes: AttributeFacet[];
+}
+
+export interface AppliedFilter {
+  key: string;
+  label: string;
+  value: string;
+}
+
 export interface ProductListing {
   items: ProductCard[];
   page: number;
   pageSize: number;
   total: number;
   category: CategoryDetail | null;
+  facets: ListingFacets;
+  appliedFilters: AppliedFilter[];
+}
+
+export interface SuggestionsResponse {
+  products: {
+    id: string;
+    slug: string;
+    name: string;
+    brand: BrandRef;
+    image: ImageRef | null;
+    priceFromCents: Money;
+  }[];
+  categories: CategoryRef[];
+  brands: BrandRef[];
+}
+
+export interface CompareRow {
+  key: string;
+  label: string;
+  groupLabel: string;
+  unit: string | null;
+  /** One entry per compared product, in the order of the request; null when the product has no value. */
+  values: (string | null)[];
+  allEqual: boolean;
+}
+
+export interface CompareResponse {
+  category: CategoryRef;
+  products: ProductCard[];
+  rows: CompareRow[];
 }
 
 export interface HomeResponse {

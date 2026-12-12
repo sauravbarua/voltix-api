@@ -1,20 +1,37 @@
 import { Controller, Get, Param, Query, UseInterceptors } from '@nestjs/common';
 import { PublicCacheInterceptor } from '../../common/interceptors/public-cache.interceptor';
-import type { ProductCard, ProductDetail, ProductListing } from '../catalog/catalog.types';
+import type {
+  CompareResponse,
+  ProductCard,
+  ProductDetail,
+  ProductListing,
+} from '../catalog/catalog.types';
+import { CompareQuery } from './compare/compare.query';
+import { CompareService } from './compare/compare.service';
+import { ListingService } from './listing/listing.service';
 import { ListProductsQuery } from './list-products.query';
 import { ProductsService } from './products.service';
 
 @Controller('products')
 @UseInterceptors(PublicCacheInterceptor)
 export class ProductsController {
-  constructor(private readonly products: ProductsService) {}
+  constructor(
+    private readonly products: ProductsService,
+    private readonly listing: ListingService,
+    private readonly compareService: CompareService,
+  ) {}
 
   @Get()
   list(@Query() query: ListProductsQuery): Promise<ProductListing> {
-    return this.products.list(query);
+    return this.listing.list(query);
   }
 
-  // Phase 4 adds `GET compare`; it must be declared above ':slug'.
+  // Declared above ':slug', otherwise "compare" would be read as a slug.
+  @Get('compare')
+  compare(@Query() query: CompareQuery): Promise<CompareResponse> {
+    return this.compareService.compare(query.slugs);
+  }
+
   @Get(':slug')
   detail(@Param('slug') slug: string): Promise<ProductDetail> {
     return this.products.detail(slug);

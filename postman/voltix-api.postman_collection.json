@@ -12,6 +12,7 @@
     { "key": "brandSlug", "value": "" },
     { "key": "productSlug", "value": "" },
     { "key": "variantId", "value": "" },
+    { "key": "compareSlugs", "value": "" },
     { "key": "cartItemId", "value": "" },
     { "key": "addressId", "value": "" },
     { "key": "orderId", "value": "" },
@@ -100,12 +101,67 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "const items = pm.response.json().items;",
-                  "if (items.length > 0) pm.collectionVariables.set('productSlug', items[0].slug);"
+                  "const body = pm.response.json();",
+                  "pm.test('has items, facets and applied filters', () => {",
+                  "  pm.expect(body).to.have.all.keys('items','page','pageSize','total','category','facets','appliedFilters');",
+                  "});",
+                  "if (body.items.length > 0) pm.collectionVariables.set('productSlug', body.items[0].slug);",
+                  "if (body.items.length > 1) pm.collectionVariables.set('compareSlugs', body.items.slice(0, 2).map((i) => i.slug).join(','));"
                 ]
               }
             }
           ]
+        },
+        {
+          "name": "Products (all filters)",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/products?category=smartphones&brand=apple,samsung&minPrice=20000&maxPrice=200000&inStock=true&onSale=true&attr[color]=Noir&sort=price_desc&page=1&pageSize=24"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('facets are returned', () => pm.expect(pm.response.json().facets.brands).to.be.an('array'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Products (spec filters, leaf category)",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/products?category=iphone&attr[storage][min]=256&attr[color]=Noir,Bleu"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('spec facets on a leaf category', () => pm.expect(pm.response.json().facets.attributes.length).to.be.above(0));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Search (listing, typo tolerant)",
+          "request": { "method": "GET", "url": "{{baseUrl}}/products?q=ipone" }
+        },
+        {
+          "name": "Search suggestions",
+          "request": { "method": "GET", "url": "{{baseUrl}}/search/suggestions?q=iph" }
+        },
+        {
+          "name": "Compare products",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/products/compare?slugs={{compareSlugs}}"
+          }
         },
         {
           "name": "Product detail",
@@ -116,7 +172,8 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.collectionVariables.set('variantId', pm.response.json().defaultVariantId);"
+                  "const detail = pm.response.json();",
+                  "pm.collectionVariables.set('variantId', detail.defaultVariantId);"
                 ]
               }
             }

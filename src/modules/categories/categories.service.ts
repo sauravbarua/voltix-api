@@ -12,6 +12,8 @@ export interface CategoryScope {
   /** The category and its visible descendants, or every visible category. */
   categoryIds: string[];
   category: CategoryDetail | null;
+  /** Set when the listing is for one category without visible children: spec facets apply. */
+  leafCategoryId: string | null;
 }
 
 type ProductCounts = Map<string, number>;
@@ -68,10 +70,16 @@ export class CategoriesService {
   /** Which categories a listing covers. An unknown or hidden slug is a 404. */
   async scope(slug?: string): Promise<CategoryScope> {
     const { index, counts } = await this.load();
-    if (slug === undefined) return { categoryIds: index.allVisibleIds(), category: null };
+    if (slug === undefined) {
+      return { categoryIds: index.allVisibleIds(), category: null, leafCategoryId: null };
+    }
     const row = index.findVisible(slug);
     if (!row) throw AppError.notFound('Category not found');
-    return { categoryIds: index.subtreeIds(row.id), category: toDetail(index, counts, row) };
+    return {
+      categoryIds: index.subtreeIds(row.id),
+      category: toDetail(index, counts, row),
+      leafCategoryId: index.visibleChildren(row.id).length === 0 ? row.id : null,
+    };
   }
 
   private async load(): Promise<{ index: CategoryIndex; counts: ProductCounts }> {
