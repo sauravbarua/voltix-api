@@ -1,6 +1,6 @@
 import { compare } from 'bcrypt';
 import { type Env, parseEnv } from '../../config/env.schema';
-import { TEST_AUTH_ENV } from '../../../test/helpers/test-env';
+import { TEST_ENV } from '../../../test/helpers/test-env';
 import { buildSeedUsers } from './seed-users';
 
 const baseEnv = {
@@ -9,7 +9,7 @@ const baseEnv = {
   WEB_ORIGIN: 'http://localhost:3000',
   SWAGGER_ENABLED: 'false',
   DATABASE_URL: 'postgres://user:pass@localhost:5432/voltix',
-  ...TEST_AUTH_ENV,
+  ...TEST_ENV,
 };
 
 const envWith = (extra: Record<string, string>): Env => parseEnv({ ...baseEnv, ...extra });
@@ -21,7 +21,7 @@ describe('buildSeedUsers', () => {
     expect(rows).toHaveLength(1);
     expect(rows[0]).toMatchObject({ email: 'admin@example.test', role: 'ADMIN' });
     expect(rows[0].emailVerifiedAt).toBeInstanceOf(Date);
-    expect(await compare(TEST_AUTH_ENV.ADMIN_PASSWORD, rows[0].passwordHash)).toBe(true);
+    expect(await compare(TEST_ENV.ADMIN_PASSWORD, rows[0].passwordHash)).toBe(true);
   });
 
   it('adds five verified demo customers when DEMO_PASSWORD is set', async () => {

@@ -9,6 +9,8 @@ import { RolesGuard } from './common/guards/roles.guard';
 import { LoggingModule } from './common/logging/logging.module';
 import { AppConfigModule } from './config/config.module';
 import { DatabaseModule } from './database/database.module';
+import { MailModule } from './infrastructure/mail/mail.module';
+import { RedisModule } from './infrastructure/redis/redis.module';
 import { AuthModule } from './modules/auth/auth.module';
 import { BrandsModule } from './modules/brands/brands.module';
 import { CatalogModule } from './modules/catalog/catalog.module';
@@ -25,6 +27,8 @@ import { UsersModule } from './modules/users/users.module';
     LoggingModule,
     ThrottlerModule.forRoot({ throttlers: [{ ttl: 60_000, limit: 100 }] }),
     DatabaseModule,
+    RedisModule,
+    MailModule,
     HealthModule,
     InventoryModule,
     CategoriesModule,

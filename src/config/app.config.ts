@@ -6,6 +6,13 @@ export class AppConfig {
   readonly webOrigin: string;
   readonly swaggerEnabled: boolean;
   readonly databaseUrl: string;
+  readonly redisUrl: string;
+  readonly smtpHost: string;
+  readonly smtpPort: number;
+  readonly smtpSecure: boolean;
+  readonly smtpUser: string | undefined;
+  readonly smtpPass: string | undefined;
+  readonly mailFrom: string;
   readonly jwtAccessSecret: string;
   readonly accessTokenTtlMinutes: number;
   readonly refreshTokenTtlDays: number;
@@ -17,6 +24,13 @@ export class AppConfig {
     this.webOrigin = env.WEB_ORIGIN;
     this.swaggerEnabled = env.SWAGGER_ENABLED;
     this.databaseUrl = env.DATABASE_URL;
+    this.redisUrl = env.REDIS_URL;
+    this.smtpHost = env.SMTP_HOST;
+    this.smtpPort = env.SMTP_PORT;
+    this.smtpSecure = env.SMTP_SECURE;
+    this.smtpUser = env.SMTP_USER;
+    this.smtpPass = env.SMTP_PASS;
+    this.mailFrom = env.MAIL_FROM;
     this.jwtAccessSecret = env.JWT_ACCESS_SECRET;
     this.accessTokenTtlMinutes = env.ACCESS_TOKEN_TTL_MINUTES;
     this.refreshTokenTtlDays = env.REFRESH_TOKEN_TTL_DAYS;

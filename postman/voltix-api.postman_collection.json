@@ -98,9 +98,10 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('API and database are up', () => {",
+                  "pm.test('API, database and Redis are up', () => {",
                   "  pm.response.to.have.status(200);",
                   "  pm.expect(pm.response.json().checks.database).to.eql('up');",
+                  "  pm.expect(pm.response.json().checks.redis).to.eql('up');",
                   "});"
                 ]
               }

@@ -44,6 +44,8 @@ describe('session cookies', () => {
       NODE_ENV: 'production',
       ADMIN_PASSWORD: 'a-long-admin-password',
       BCRYPT_COST: '12',
+      SMTP_USER: 'sender@example.test',
+      SMTP_PASS: 'an-app-password',
     });
     const { set, jar } = fakeJar();
     setSessionCookies(jar, production, { accessToken: 'a', refreshToken: 'r' });

@@ -4,7 +4,7 @@ import { parseEnv } from '../../src/config/env.schema';
 import { users } from '../../src/database/schema';
 import { buildSeedUsers, seedUsers } from '../../src/database/seeds/seed-users';
 import { connect } from '../helpers/test-db-client';
-import { TEST_AUTH_ENV } from '../helpers/test-env';
+import { TEST_ENV } from '../helpers/test-env';
 import { startTestDatabase } from '../helpers/test-database';
 
 const env = parseEnv({
@@ -13,7 +13,7 @@ const env = parseEnv({
   WEB_ORIGIN: 'http://localhost:3000',
   SWAGGER_ENABLED: 'false',
   DATABASE_URL: 'postgres://user:pass@localhost:5432/voltix',
-  ...TEST_AUTH_ENV,
+  ...TEST_ENV,
   DEMO_PASSWORD: 'demo-password',
 });
 

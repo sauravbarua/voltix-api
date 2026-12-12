@@ -14,8 +14,9 @@ describe('application wiring', () => {
       PORT: '4000',
       WEB_ORIGIN: 'http://localhost:3000',
       SWAGGER_ENABLED: 'false',
-      // Port 1 is closed on purpose: this suite needs no running database.
+      // Port 1 is closed on purpose: this suite needs no running database or Redis.
       DATABASE_URL: 'postgres://voltix:voltix@127.0.0.1:1/voltix',
+      REDIS_URL: 'redis://127.0.0.1:1',
     });
     const moduleRef = await Test.createTestingModule({ imports: [AppModule] }).compile();
     app = moduleRef.createNestApplication<NestExpressApplication>();

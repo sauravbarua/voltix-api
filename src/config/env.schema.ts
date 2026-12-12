@@ -7,6 +7,12 @@ const isHttpOrigin = (value: string): boolean =>
 const MIN_PRODUCTION_ADMIN_PASSWORD = 12;
 const MIN_PRODUCTION_BCRYPT_COST = 12;
 
+// An empty value in .env (as in .env.example) means "not set".
+const optionalText = z
+  .string()
+  .optional()
+  .transform((value) => (value ? value : undefined));
+
 const password = z
   .string()
   .min(MIN_PASSWORD_LENGTH, `must be at least ${MIN_PASSWORD_LENGTH} characters`)
@@ -21,6 +27,21 @@ export const envSchema = z
       .refine(isHttpOrigin, 'must be an origin such as http://localhost:3000 (no path or slash)'),
     SWAGGER_ENABLED: z.enum(['true', 'false']).transform((value) => value === 'true'),
     DATABASE_URL: z.url({ protocol: /^postgres(ql)?$/ }),
+    REDIS_URL: z
+      .url({ protocol: /^rediss?$/ })
+      .refine(
+        (value) => /^(\/\d*)?$/.test(new URL(value).pathname),
+        'the database must be a number',
+      ),
+    SMTP_HOST: z.string().min(1),
+    SMTP_PORT: z.coerce.number().int().min(1).max(65535),
+    SMTP_SECURE: z.enum(['true', 'false']).transform((value) => value === 'true'),
+    SMTP_USER: optionalText,
+    SMTP_PASS: optionalText,
+    MAIL_FROM: z
+      .string()
+      .min(3)
+      .refine((value) => value.includes('@'), 'must contain an address'),
     JWT_ACCESS_SECRET: z.string().min(32, 'must be at least 32 characters'),
     ACCESS_TOKEN_TTL_MINUTES: z.coerce.number().int().min(1).max(60).default(15),
     REFRESH_TOKEN_TTL_DAYS: z.coerce.number().int().min(1).max(90).default(7),
@@ -31,7 +52,21 @@ export const envSchema = z
     DEMO_PASSWORD: password.optional().or(z.literal('').transform(() => undefined)),
   })
   .superRefine((env, ctx) => {
+    if (Boolean(env.SMTP_USER) !== Boolean(env.SMTP_PASS)) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['SMTP_PASS'],
+        message: 'SMTP_USER and SMTP_PASS must be set together',
+      });
+    }
     if (env.NODE_ENV !== 'production') return;
+    if (!env.SMTP_USER) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['SMTP_USER'],
+        message: 'is required in production (no unauthenticated mail)',
+      });
+    }
     if (env.ADMIN_PASSWORD.length < MIN_PRODUCTION_ADMIN_PASSWORD) {
       ctx.addIssue({
         code: 'custom',

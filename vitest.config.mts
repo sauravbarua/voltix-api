@@ -9,8 +9,13 @@ export default defineConfig({
     hookTimeout: 300_000,
     testTimeout: 30_000,
     // The app refuses to start without these, so every test process gets them.
-    // Keep identical to TEST_AUTH_ENV in test/helpers/test-env.ts.
+    // Keep identical to TEST_ENV in test/helpers/test-env.ts.
     env: {
+      REDIS_URL: 'redis://127.0.0.1:1',
+      SMTP_HOST: '127.0.0.1',
+      SMTP_PORT: '1025',
+      SMTP_SECURE: 'false',
+      MAIL_FROM: 'Voltix <no-reply@voltix.test>',
       JWT_ACCESS_SECRET: 'test-only-secret-that-is-at-least-32-characters-long',
       ADMIN_EMAIL: 'admin@example.test',
       ADMIN_PASSWORD: 'admin-password',

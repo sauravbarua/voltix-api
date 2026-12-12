@@ -7,12 +7,23 @@ const valid = {
   WEB_ORIGIN: 'http://localhost:3000',
   SWAGGER_ENABLED: 'false',
   DATABASE_URL: 'postgres://user:pass@localhost:5432/voltix',
+  REDIS_URL: 'redis://localhost:6379',
+  SMTP_HOST: 'localhost',
+  SMTP_PORT: '1025',
+  SMTP_SECURE: 'false',
+  MAIL_FROM: 'Voltix <no-reply@voltix.test>',
   JWT_ACCESS_SECRET: 'a-test-secret-with-at-least-32-characters',
-  ADMIN_EMAIL: 'admin@example.test',
+  ADMIN_EMAIL: 'Admin@Example.test',
   ADMIN_PASSWORD: 'admin-password',
 };
 
-const production = { ...valid, NODE_ENV: 'production', ADMIN_PASSWORD: 'a-long-admin-password' };
+const production = {
+  ...valid,
+  NODE_ENV: 'production',
+  ADMIN_PASSWORD: 'a-long-admin-password',
+  SMTP_USER: 'sender@example.test',
+  SMTP_PASS: 'an-app-password',
+};
 
 const COMPOSE_ONLY = ['POSTGRES_USER', 'POSTGRES_PASSWORD', 'POSTGRES_DB'];
 
@@ -59,12 +70,36 @@ describe('env schema', () => {
     expect(() => parseEnv({ ...valid, DEMO_PASSWORD: 'short' })).toThrow('DEMO_PASSWORD');
   });
 
+  it('reads the Redis and mail settings, and treats blank SMTP credentials as not set', () => {
+    expect(parseEnv({ ...valid, SMTP_USER: '', SMTP_PASS: '' })).toMatchObject({
+      REDIS_URL: 'redis://localhost:6379',
+      SMTP_PORT: 1025,
+      SMTP_SECURE: false,
+      SMTP_USER: undefined,
+      SMTP_PASS: undefined,
+    });
+    expect(parseEnv({ ...valid, SMTP_SECURE: 'true' }).SMTP_SECURE).toBe(true);
+  });
+
+  it('rejects a bad Redis URL, a bad mail address and half a set of SMTP credentials', () => {
+    expect(() => parseEnv({ ...valid, REDIS_URL: 'http://localhost:6379' })).toThrow('REDIS_URL');
+    expect(() => parseEnv({ ...valid, REDIS_URL: 'redis://localhost:6379/cache' })).toThrow(
+      'REDIS_URL',
+    );
+    expect(() => parseEnv({ ...valid, MAIL_FROM: 'Voltix' })).toThrow('MAIL_FROM');
+    expect(() => parseEnv({ ...valid, SMTP_USER: 'sender@example.test' })).toThrow('SMTP_PASS');
+  });
+
   it('refuses unsafe values in production', () => {
     expect(parseEnv(production)).toMatchObject({ NODE_ENV: 'production' });
     expect(() => parseEnv({ ...production, ADMIN_PASSWORD: 'only-ten-ch' })).toThrow(
       'ADMIN_PASSWORD',
     );
     expect(() => parseEnv({ ...production, BCRYPT_COST: '10' })).toThrow('BCRYPT_COST');
+  });
+
+  it('requires SMTP credentials in production', () => {
+    expect(() => parseEnv({ ...production, SMTP_USER: '', SMTP_PASS: '' })).toThrow('SMTP_USER');
   });
 
   it('matches .env.example', () => {

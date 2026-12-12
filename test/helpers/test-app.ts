@@ -5,7 +5,8 @@ import request from 'supertest';
 import { AppModule } from '../../src/app.module';
 import { AppConfig } from '../../src/config/app.config';
 import { configureApp } from '../../src/configure-app';
-import { startTestDatabase, type TestDatabase } from './test-database';
+import { startTestDatabase } from './test-database';
+import { startTestRedis } from './test-redis';
 
 export interface TestApp {
   app: NestExpressApplication;
@@ -17,15 +18,16 @@ export interface TestApp {
   stop: () => Promise<void>;
 }
 
-/** The whole application on a throwaway database that has the real migrations and the seed. */
+/** The whole application on a throwaway database (real migrations and seed) and a throwaway Redis. */
 export async function startTestApp(): Promise<TestApp> {
-  const database: TestDatabase = await startTestDatabase();
+  const [database, redis] = await Promise.all([startTestDatabase(), startTestRedis()]);
   Object.assign(process.env, {
     NODE_ENV: 'test',
     PORT: '4000',
     WEB_ORIGIN: 'http://localhost:3000',
     SWAGGER_ENABLED: 'false',
     DATABASE_URL: database.url,
+    REDIS_URL: redis.url,
   });
   const moduleRef = await Test.createTestingModule({ imports: [AppModule] }).compile();
   const app = moduleRef.createNestApplication<NestExpressApplication>();
@@ -46,7 +48,7 @@ export async function startTestApp(): Promise<TestApp> {
     async stop() {
       await app.close();
       await db.$client.end();
-      await database.stop();
+      await Promise.all([database.stop(), redis.stop()]);
     },
   };
 }
