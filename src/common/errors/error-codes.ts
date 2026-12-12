@@ -14,13 +14,13 @@ export const ERROR_CODES = [
   'OTP_EXPIRED',
   'TOKEN_EXPIRED',
   'TOKEN_ROTATED',
+  'UNAUTHORIZED',
+  'FORBIDDEN',
   'VALIDATION_ERROR',
   'NOT_FOUND',
-  // Not business rules: generic HTTP failures.
   'BAD_REQUEST',
   'TOO_MANY_REQUESTS',
   'SERVICE_UNAVAILABLE',
   'INTERNAL_ERROR',
 ] as const;
-
 export type ErrorCode = (typeof ERROR_CODES)[number];

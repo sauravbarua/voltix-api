@@ -5,6 +5,7 @@ engineStrict: true
 allowBuilds:
   '@swc/core': true # checks/installs the native SWC binding (Vitest transform)
   esbuild: true # installs its platform binary (used by drizzle-kit)
+  bcrypt: true # installs its prebuilt native binding (password hashing)
   '@scarf/scarf': false # install analytics pulled in by swagger-ui-dist
   # Pulled in by Testcontainers. All three only build optional native accelerators.
   cpu-features: false

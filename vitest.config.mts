@@ -8,6 +8,14 @@ export default defineConfig({
     // The first run pulls a Postgres image; later runs only start a container.
     hookTimeout: 300_000,
     testTimeout: 30_000,
+    // The app refuses to start without these, so every test process gets them.
+    // Keep identical to TEST_AUTH_ENV in test/helpers/test-env.ts.
+    env: {
+      JWT_ACCESS_SECRET: 'test-only-secret-that-is-at-least-32-characters-long',
+      ADMIN_EMAIL: 'admin@example.test',
+      ADMIN_PASSWORD: 'admin-password',
+      BCRYPT_COST: '4',
+    },
   },
   // SWC emits the decorator metadata that Nest's dependency injection needs.
   plugins: [swc.vite({ module: { type: 'es6' } })],

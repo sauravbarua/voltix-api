@@ -1,8 +1,10 @@
+import { Public } from '../../common/decorators/public.decorator';
 import { Controller, Get, Param, UseInterceptors } from '@nestjs/common';
 import { PublicCacheInterceptor } from '../../common/interceptors/public-cache.interceptor';
 import type { BrandSummary } from '../catalog/catalog.types';
 import { BrandsService } from './brands.service';
 
+@Public()
 @Controller('brands')
 @UseInterceptors(PublicCacheInterceptor)
 export class BrandsController {

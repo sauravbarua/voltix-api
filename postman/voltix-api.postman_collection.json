@@ -4,19 +4,74 @@
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "variable": [
-    { "key": "baseUrl", "value": "http://localhost:4000/api/v1" },
-    { "key": "origin", "value": "http://localhost:3000" },
-    { "key": "customerToken", "value": "" },
-    { "key": "adminToken", "value": "" },
-    { "key": "categorySlug", "value": "" },
-    { "key": "brandSlug", "value": "" },
-    { "key": "productSlug", "value": "" },
-    { "key": "variantId", "value": "" },
-    { "key": "compareSlugs", "value": "" },
-    { "key": "cartItemId", "value": "" },
-    { "key": "addressId", "value": "" },
-    { "key": "orderId", "value": "" },
-    { "key": "reviewId", "value": "" }
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:4000/api/v1"
+    },
+    {
+      "key": "origin",
+      "value": "http://localhost:3000"
+    },
+    {
+      "key": "customerToken",
+      "value": ""
+    },
+    {
+      "key": "adminToken",
+      "value": ""
+    },
+    {
+      "key": "customerEmail",
+      "value": ""
+    },
+    {
+      "key": "customerPassword",
+      "value": ""
+    },
+    {
+      "key": "adminEmail",
+      "value": ""
+    },
+    {
+      "key": "adminPassword",
+      "value": ""
+    },
+    {
+      "key": "categorySlug",
+      "value": ""
+    },
+    {
+      "key": "brandSlug",
+      "value": ""
+    },
+    {
+      "key": "productSlug",
+      "value": ""
+    },
+    {
+      "key": "variantId",
+      "value": ""
+    },
+    {
+      "key": "compareSlugs",
+      "value": ""
+    },
+    {
+      "key": "cartItemId",
+      "value": ""
+    },
+    {
+      "key": "addressId",
+      "value": ""
+    },
+    {
+      "key": "orderId",
+      "value": ""
+    },
+    {
+      "key": "reviewId",
+      "value": ""
+    }
   ],
   "event": [
     {
@@ -33,7 +88,10 @@
       "item": [
         {
           "name": "Health",
-          "request": { "method": "GET", "url": "{{baseUrl}}/health" },
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/health"
+          },
           "event": [
             {
               "listen": "test",
@@ -49,10 +107,19 @@
             }
           ]
         },
-        { "name": "Home", "request": { "method": "GET", "url": "{{baseUrl}}/home" } },
+        {
+          "name": "Home",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/home"
+          }
+        },
         {
           "name": "Category tree",
-          "request": { "method": "GET", "url": "{{baseUrl}}/categories/tree" },
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/categories/tree"
+          },
           "event": [
             {
               "listen": "test",
@@ -68,11 +135,17 @@
         },
         {
           "name": "Category detail",
-          "request": { "method": "GET", "url": "{{baseUrl}}/categories/{{categorySlug}}" }
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/categories/{{categorySlug}}"
+          }
         },
         {
           "name": "Brands",
-          "request": { "method": "GET", "url": "{{baseUrl}}/brands" },
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/brands"
+          },
           "event": [
             {
               "listen": "test",
@@ -87,7 +160,10 @@
         },
         {
           "name": "Brand detail",
-          "request": { "method": "GET", "url": "{{baseUrl}}/brands/{{brandSlug}}" }
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/brands/{{brandSlug}}"
+          }
         },
         {
           "name": "Products (listing)",
@@ -150,11 +226,17 @@
         },
         {
           "name": "Search (listing, typo tolerant)",
-          "request": { "method": "GET", "url": "{{baseUrl}}/products?q=ipone" }
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/products?q=ipone"
+          }
         },
         {
           "name": "Search suggestions",
-          "request": { "method": "GET", "url": "{{baseUrl}}/search/suggestions?q=iph" }
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/search/suggestions?q=iph"
+          }
         },
         {
           "name": "Compare products",
@@ -165,7 +247,10 @@
         },
         {
           "name": "Product detail",
-          "request": { "method": "GET", "url": "{{baseUrl}}/products/{{productSlug}}" },
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/products/{{productSlug}}"
+          },
           "event": [
             {
               "listen": "test",
@@ -181,21 +266,215 @@
         },
         {
           "name": "Related products",
-          "request": { "method": "GET", "url": "{{baseUrl}}/products/{{productSlug}}/related" }
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/products/{{productSlug}}/related"
+          }
         },
-        { "name": "Sitemap", "request": { "method": "GET", "url": "{{baseUrl}}/sitemap" } }
+        {
+          "name": "Sitemap",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/sitemap"
+          }
+        }
       ]
     },
-    { "name": "Auth", "item": [] },
+    {
+      "name": "Auth",
+      "item": [
+        {
+          "name": "Login (customer)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{customerEmail}}\",\n  \"password\": \"{{customerPassword}}\"\n}"
+            },
+            "url": "{{baseUrl}}/auth/login"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('logged in as CUSTOMER', () => {",
+                  "  pm.response.to.have.status(200);",
+                  "  pm.expect(pm.response.json().user.role).to.eql('CUSTOMER');",
+                  "});",
+                  "// The token is in an httpOnly cookie: read it from the Set-Cookie header (pm.cookies cannot see httpOnly cookies).",
+                  "const setCookies = pm.response.headers.filter((h) => h.key.toLowerCase() === 'set-cookie').map((h) => h.value);",
+                  "const access = setCookies.map((v) => /^access_token=([^;]*)/.exec(v)).find(Boolean);",
+                  "const token = access ? access[1] : pm.cookies.get('access_token');",
+                  "pm.test('access_token cookie received', () => pm.expect(token).to.be.a('string').and.not.empty);",
+                  "if (token) pm.collectionVariables.set('customerToken', token);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Login (admin)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{adminEmail}}\",\n  \"password\": \"{{adminPassword}}\"\n}"
+            },
+            "url": "{{baseUrl}}/auth/login"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('logged in as ADMIN', () => {",
+                  "  pm.response.to.have.status(200);",
+                  "  pm.expect(pm.response.json().user.role).to.eql('ADMIN');",
+                  "});",
+                  "// The token is in an httpOnly cookie: read it from the Set-Cookie header (pm.cookies cannot see httpOnly cookies).",
+                  "const setCookies = pm.response.headers.filter((h) => h.key.toLowerCase() === 'set-cookie').map((h) => h.value);",
+                  "const access = setCookies.map((v) => /^access_token=([^;]*)/.exec(v)).find(Boolean);",
+                  "const token = access ? access[1] : pm.cookies.get('access_token');",
+                  "pm.test('access_token cookie received', () => pm.expect(token).to.be.a('string').and.not.empty);",
+                  "if (token) pm.collectionVariables.set('adminToken', token);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Refresh",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": "{{baseUrl}}/auth/refresh",
+            "description": "Sends the refresh_token cookie that Postman stored from the last login. Rotates both cookies."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": ["pm.test('refreshed', () => pm.response.to.have.status(200));"]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Logout",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": "{{baseUrl}}/auth/logout"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": ["pm.test('logged out', () => pm.response.to.have.status(204));"]
+              }
+            }
+          ]
+        }
+      ]
+    },
     {
       "name": "Customer",
-      "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{customerToken}}" }] },
-      "item": []
+      "auth": {
+        "type": "bearer",
+        "bearer": [
+          {
+            "key": "token",
+            "value": "{{customerToken}}"
+          }
+        ]
+      },
+      "item": [
+        {
+          "name": "My profile (customer)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{customerToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/me"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('my profile (customer)', () => {",
+                  "  pm.response.to.have.status(200);",
+                  "  pm.expect(pm.response.json().user.role).to.eql('CUSTOMER');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
     },
     {
       "name": "Admin",
-      "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{adminToken}}" }] },
-      "item": []
+      "auth": {
+        "type": "bearer",
+        "bearer": [
+          {
+            "key": "token",
+            "value": "{{adminToken}}"
+          }
+        ]
+      },
+      "item": [
+        {
+          "name": "My profile (admin)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/me"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('my profile (admin)', () => {",
+                  "  pm.response.to.have.status(200);",
+                  "  pm.expect(pm.response.json().user.role).to.eql('ADMIN');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
     }
   ]
 }
