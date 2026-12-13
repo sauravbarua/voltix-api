@@ -93,6 +93,35 @@ describe('env schema', () => {
     ).toThrow('must be a page of WEB_ORIGIN');
   });
 
+  it('applies the cart defaults and reads overrides', () => {
+    expect(parseEnv(valid)).toMatchObject({
+      CART_TTL_DAYS: 30,
+      SHIPPING_FEE_CENTS: 490,
+      FREE_SHIPPING_THRESHOLD_CENTS: 5000,
+    });
+    expect(
+      parseEnv({
+        ...valid,
+        CART_TTL_DAYS: '7',
+        SHIPPING_FEE_CENTS: '0',
+        FREE_SHIPPING_THRESHOLD_CENTS: '10000',
+      }),
+    ).toMatchObject({
+      CART_TTL_DAYS: 7,
+      SHIPPING_FEE_CENTS: 0,
+      FREE_SHIPPING_THRESHOLD_CENTS: 10000,
+    });
+  });
+
+  it('rejects a cart lifetime outside 1 to 365 days and negative or fractional money', () => {
+    expect(() => parseEnv({ ...valid, CART_TTL_DAYS: '0' })).toThrow('CART_TTL_DAYS');
+    expect(() => parseEnv({ ...valid, CART_TTL_DAYS: '366' })).toThrow('CART_TTL_DAYS');
+    expect(() => parseEnv({ ...valid, SHIPPING_FEE_CENTS: '-1' })).toThrow('SHIPPING_FEE_CENTS');
+    expect(() => parseEnv({ ...valid, FREE_SHIPPING_THRESHOLD_CENTS: '49.5' })).toThrow(
+      'FREE_SHIPPING_THRESHOLD_CENTS',
+    );
+  });
+
   it('reads the Redis and mail settings, and treats blank SMTP credentials as not set', () => {
     expect(parseEnv({ ...valid, SMTP_USER: '', SMTP_PASS: '' })).toMatchObject({
       REDIS_URL: 'redis://localhost:6379',

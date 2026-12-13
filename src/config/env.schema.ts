@@ -50,6 +50,9 @@ export const envSchema = z
     ACCESS_TOKEN_TTL_MINUTES: z.coerce.number().int().min(1).max(60).default(15),
     REFRESH_TOKEN_TTL_DAYS: z.coerce.number().int().min(1).max(90).default(7),
     BCRYPT_COST: z.coerce.number().int().min(4).max(15).default(12),
+    CART_TTL_DAYS: z.coerce.number().int().min(1).max(365).default(30),
+    SHIPPING_FEE_CENTS: z.coerce.number().int().min(0).default(490),
+    FREE_SHIPPING_THRESHOLD_CENTS: z.coerce.number().int().min(0).default(5000),
     ADMIN_EMAIL: z.string().trim().toLowerCase().pipe(z.email()),
     ADMIN_PASSWORD: password,
     // A blank value (as in .env.example) means "no demo customers".

@@ -7,6 +7,8 @@ import { readCookie } from '../../../common/auth/read-cookie';
 import { Public } from '../../../common/decorators/public.decorator';
 import { RequireOrigin } from '../../../common/decorators/require-origin.decorator';
 import { AppConfig } from '../../../config/app.config';
+import { CartService } from '../../cart/cart.service';
+import { mergeGuestCartAtLogin } from '../../cart/merge-at-login';
 import { clearOAuthStateCookie, setOAuthStateCookie, setSessionCookies } from '../auth-cookies';
 import { GoogleAuthService } from './google-auth.service';
 import { GoogleCallbackBody } from './google-callback.body';
@@ -19,6 +21,7 @@ export class GoogleController {
   constructor(
     private readonly google: GoogleAuthService,
     private readonly config: AppConfig,
+    private readonly cart: CartService,
   ) {}
 
   @Throttle({ default: { limit: 10, ttl: 60_000 } })
@@ -48,6 +51,7 @@ export class GoogleController {
     });
     clearOAuthStateCookie(response, this.config);
     setSessionCookies(response, this.config, session);
+    await mergeGuestCartAtLogin(this.cart, this.config, request, response, session.user.id);
     return { user: session.user };
   }
 }

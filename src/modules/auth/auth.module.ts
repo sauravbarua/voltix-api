@@ -2,6 +2,7 @@ import { Module } from '@nestjs/common';
 import { JwtModule } from '@nestjs/jwt';
 import { MailModule } from '../../infrastructure/mail/mail.module';
 import { UsersModule } from '../users/users.module';
+import { CartModule } from '../cart/cart.module';
 import { AccountService } from './account.service';
 import { AuthController } from './auth.controller';
 import { AuthService } from './auth.service';
@@ -16,7 +17,7 @@ import { TokenService } from './token.service';
 
 @Module({
   // The secret and options are passed on every sign and verify call by TokenService.
-  imports: [UsersModule, MailModule, JwtModule.register({})],
+  imports: [UsersModule, MailModule, CartModule, JwtModule.register({})],
   controllers: [AuthController, GoogleController],
   providers: [
     AuthService,

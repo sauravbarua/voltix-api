@@ -81,10 +81,6 @@
       "value": ""
     },
     {
-      "key": "newPassword",
-      "value": ""
-    },
-    {
       "key": "otpCode",
       "value": ""
     },
@@ -471,64 +467,6 @@
           ]
         },
         {
-          "name": "Forgot password",
-          "request": {
-            "method": "POST",
-            "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/json"
-              }
-            ],
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"email\": \"{{signUpEmail}}\"\n}"
-            },
-            "url": "{{baseUrl}}/auth/forgot-password",
-            "description": "The code arrives by email: open MailHog (http://localhost:8025) with `pnpm worker:dev` running, and copy it into the `otpCode` variable."
-          },
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test('202 generic answer (or 429 during the cooldown)', () => pm.expect(pm.response.code).to.be.oneOf([202, 429]));"
-                ]
-              }
-            }
-          ]
-        },
-        {
-          "name": "Reset password",
-          "request": {
-            "method": "POST",
-            "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/json"
-              }
-            ],
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"email\": \"{{signUpEmail}}\",\n  \"code\": \"{{otpCode}}\",\n  \"newPassword\": \"{{newPassword}}\"\n}"
-            },
-            "url": "{{baseUrl}}/auth/reset-password",
-            "description": "The code arrives by email: open MailHog (http://localhost:8025) with `pnpm worker:dev` running, and copy it into the `otpCode` variable."
-          },
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test('password reset (204); every session of the user is revoked', () => pm.response.to.have.status(204));"
-                ]
-              }
-            }
-          ]
-        },
-        {
           "name": "Google: start",
           "request": {
             "method": "POST",
@@ -628,6 +566,126 @@
               "script": {
                 "type": "text/javascript",
                 "exec": ["pm.test('logged out', () => pm.response.to.have.status(204));"]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Cart",
+      "item": [
+        {
+          "name": "Get cart",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/cart",
+            "description": "Empty cart (nil id) until the first add. Guests are told apart by the httpOnly cart_token cookie, which Postman's cookie jar sends back by itself; if you are logged in (access_token cookie), the user cart is used instead."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('cart with totals', () => {",
+                  "  pm.response.to.have.status(200);",
+                  "  const cart = pm.response.json();",
+                  "  pm.expect(cart.totals).to.have.property('totalCents');",
+                  "  pm.expect(cart.lines).to.be.an('array');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Add item",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/cart/items",
+            "description": "Adds quantity (default 1) of variantId, capped at 10 per line. 409 INSUFFICIENT_STOCK carries details.available; 409 VARIANT_UNAVAILABLE for an inactive variant. Run 'Product detail' first to fill variantId. Guests are told apart by the httpOnly cart_token cookie, which Postman's cookie jar sends back by itself; if you are logged in (access_token cookie), the user cart is used instead.",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"variantId\": \"{{variantId}}\",\n  \"quantity\": 2\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('item added', () => {",
+                  "  pm.response.to.have.status(201);",
+                  "  const cart = pm.response.json();",
+                  "  const line = cart.lines.find((l) => l.variantId === pm.collectionVariables.get('variantId'));",
+                  "  pm.expect(line).to.be.an('object');",
+                  "  pm.collectionVariables.set('cartItemId', line.id);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Update item quantity",
+          "request": {
+            "method": "PATCH",
+            "url": "{{baseUrl}}/cart/items/{{cartItemId}}",
+            "description": "Sets the quantity of a line (1 to 10). 409 INSUFFICIENT_STOCK above the stock.",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"quantity\": 3\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('quantity updated', () => {",
+                  "  pm.response.to.have.status(200);",
+                  "  const line = pm.response.json().lines.find((l) => l.id === pm.collectionVariables.get('cartItemId'));",
+                  "  pm.expect(line.quantity).to.eql(3);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Remove item",
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/cart/items/{{cartItemId}}",
+            "description": "Removes a line and returns the cart. 404 if the line is not in your cart."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('item removed', () => {",
+                  "  pm.response.to.have.status(200);",
+                  "  const ids = pm.response.json().lines.map((l) => l.id);",
+                  "  pm.expect(ids).to.not.include(pm.collectionVariables.get('cartItemId'));",
+                  "});"
+                ]
               }
             }
           ]

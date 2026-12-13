@@ -13,6 +13,7 @@ import { MailModule } from './infrastructure/mail/mail.module';
 import { RedisModule } from './infrastructure/redis/redis.module';
 import { AuthModule } from './modules/auth/auth.module';
 import { BrandsModule } from './modules/brands/brands.module';
+import { CartModule } from './modules/cart/cart.module';
 import { CatalogModule } from './modules/catalog/catalog.module';
 import { CategoriesModule } from './modules/categories/categories.module';
 import { HealthModule } from './modules/health/health.module';
@@ -38,6 +39,7 @@ import { UsersModule } from './modules/users/users.module';
     CatalogModule,
     UsersModule,
     AuthModule,
+    CartModule,
   ],
   providers: [
     { provide: APP_GUARD, useClass: ThrottlerGuard },

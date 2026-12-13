@@ -8,6 +8,8 @@ import { Public } from '../../common/decorators/public.decorator';
 import { RequireOrigin } from '../../common/decorators/require-origin.decorator';
 import { AppError } from '../../common/errors/app-error';
 import { AppConfig } from '../../config/app.config';
+import { CartService } from '../cart/cart.service';
+import { mergeGuestCartAtLogin } from '../cart/merge-at-login';
 import { clearSessionCookies, setSessionCookies } from './auth-cookies';
 import { AccountService } from './account.service';
 import { AuthService } from './auth.service';
@@ -30,6 +32,7 @@ export class AuthController {
     private readonly auth: AuthService,
     private readonly account: AccountService,
     private readonly config: AppConfig,
+    private readonly cart: CartService,
   ) {}
 
   @Throttle({ default: { limit: 10, ttl: 60_000 } })
@@ -37,10 +40,12 @@ export class AuthController {
   @HttpCode(200)
   async login(
     @Body() body: LoginBody,
+    @Req() request: Request,
     @Res({ passthrough: true }) response: Response,
   ): Promise<{ user: AuthUser }> {
     const session = await this.auth.login(body.email, body.password);
     setSessionCookies(response, this.config, session);
+    await mergeGuestCartAtLogin(this.cart, this.config, request, response, session.user.id);
     return { user: session.user };
   }
 

@@ -3,6 +3,7 @@ import { Reflector } from '@nestjs/core';
 import type { AuthenticatedRequest } from '../auth/auth-user';
 import { ACCESS_COOKIE } from '../auth/cookie-names';
 import { readCookie } from '../auth/read-cookie';
+import { OPTIONAL_AUTH_KEY } from '../decorators/optional-auth.decorator';
 import { IS_PUBLIC_KEY } from '../decorators/public.decorator';
 import { AppError } from '../errors/app-error';
 import { TokenService } from '../../modules/auth/token.service';
@@ -19,7 +20,8 @@ function extractAccessToken(request: AuthenticatedRequest): string | undefined {
 }
 
 /**
- * Global guard: every route needs a valid access token unless it is @Public().
+ * Global guard: every route needs a valid access token unless it is @Public(). A route with
+ * @OptionalAuth() also accepts a request with no token at all, but never a bad one.
  * The user is loaded on every request, so a role change or a deleted account applies at once.
  */
 @Injectable()
@@ -39,7 +41,14 @@ export class JwtAuthGuard implements CanActivate {
 
     const request = context.switchToHttp().getRequest<AuthenticatedRequest>();
     const token = extractAccessToken(request);
-    if (!token) throw new AppError('UNAUTHORIZED', 401, 'Authentication required');
+    if (!token) {
+      const optional = this.reflector.getAllAndOverride<boolean | undefined>(OPTIONAL_AUTH_KEY, [
+        context.getHandler(),
+        context.getClass(),
+      ]);
+      if (optional) return true;
+      throw new AppError('UNAUTHORIZED', 401, 'Authentication required');
+    }
 
     const claims = await this.tokens.verifyAccess(token);
     const user = await this.users.findById(claims.sub);

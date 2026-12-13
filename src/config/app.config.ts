@@ -21,6 +21,9 @@ export class AppConfig {
   readonly accessTokenTtlMinutes: number;
   readonly refreshTokenTtlDays: number;
   readonly bcryptCost: number;
+  readonly cartTtlDays: number;
+  readonly shippingFeeCents: number;
+  readonly freeShippingThresholdCents: number;
 
   constructor(env: Env) {
     this.nodeEnv = env.NODE_ENV;
@@ -43,5 +46,8 @@ export class AppConfig {
     this.accessTokenTtlMinutes = env.ACCESS_TOKEN_TTL_MINUTES;
     this.refreshTokenTtlDays = env.REFRESH_TOKEN_TTL_DAYS;
     this.bcryptCost = env.BCRYPT_COST;
+    this.cartTtlDays = env.CART_TTL_DAYS;
+    this.shippingFeeCents = env.SHIPPING_FEE_CENTS;
+    this.freeShippingThresholdCents = env.FREE_SHIPPING_THRESHOLD_CENTS;
   }
 }
