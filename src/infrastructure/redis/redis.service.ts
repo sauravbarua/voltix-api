@@ -10,7 +10,8 @@ const STARTUP_WAIT_MS = 2000;
 @Injectable()
 export class RedisService implements OnModuleInit, OnModuleDestroy {
   private readonly logger = new Logger(RedisService.name);
-  private readonly client: Redis;
+  /** For the OTP scripts and the Google sign-in state. Callers own their key prefixes. */
+  readonly client: Redis;
 
   constructor(config: AppConfig) {
     this.client = new Redis(config.redisUrl, {

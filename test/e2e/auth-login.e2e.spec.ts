@@ -35,6 +35,7 @@ describe('POST /auth/login', () => {
         role: 'CUSTOMER',
         firstName: 'Test',
         lastName: 'Customer',
+        phone: null,
       },
     });
     expect(JSON.stringify(response.body)).not.toMatch(/token|hash/i);

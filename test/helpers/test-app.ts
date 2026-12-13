@@ -1,5 +1,5 @@
 import type { NestExpressApplication } from '@nestjs/platform-express';
-import { Test } from '@nestjs/testing';
+import { Test, type TestingModuleBuilder } from '@nestjs/testing';
 import { drizzle } from 'drizzle-orm/node-postgres';
 import request from 'supertest';
 import { AppModule } from '../../src/app.module';
@@ -18,8 +18,13 @@ export interface TestApp {
   stop: () => Promise<void>;
 }
 
-/** The whole application on a throwaway database (real migrations and seed) and a throwaway Redis. */
-export async function startTestApp(): Promise<TestApp> {
+/**
+ * The whole application on a throwaway database (real migrations and seed) and a throwaway Redis.
+ * `override` replaces providers, for the parts that must never reach the outside world (Google).
+ */
+export async function startTestApp(
+  override: (builder: TestingModuleBuilder) => TestingModuleBuilder = (builder) => builder,
+): Promise<TestApp> {
   const [database, redis] = await Promise.all([startTestDatabase(), startTestRedis()]);
   Object.assign(process.env, {
     NODE_ENV: 'test',
@@ -29,7 +34,7 @@ export async function startTestApp(): Promise<TestApp> {
     DATABASE_URL: database.url,
     REDIS_URL: redis.url,
   });
-  const moduleRef = await Test.createTestingModule({ imports: [AppModule] }).compile();
+  const moduleRef = await override(Test.createTestingModule({ imports: [AppModule] })).compile();
   const app = moduleRef.createNestApplication<NestExpressApplication>();
   configureApp(app, app.get(AppConfig));
   await app.init();

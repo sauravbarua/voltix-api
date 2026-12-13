@@ -14,6 +14,10 @@ export class AppConfig {
   readonly smtpPass: string | undefined;
   readonly mailFrom: string;
   readonly jwtAccessSecret: string;
+  readonly otpHmacSecret: string;
+  readonly googleClientId: string;
+  readonly googleClientSecret: string;
+  readonly googleRedirectUri: string;
   readonly accessTokenTtlMinutes: number;
   readonly refreshTokenTtlDays: number;
   readonly bcryptCost: number;
@@ -32,6 +36,10 @@ export class AppConfig {
     this.smtpPass = env.SMTP_PASS;
     this.mailFrom = env.MAIL_FROM;
     this.jwtAccessSecret = env.JWT_ACCESS_SECRET;
+    this.otpHmacSecret = env.OTP_HMAC_SECRET;
+    this.googleClientId = env.GOOGLE_CLIENT_ID;
+    this.googleClientSecret = env.GOOGLE_CLIENT_SECRET;
+    this.googleRedirectUri = env.GOOGLE_REDIRECT_URI;
     this.accessTokenTtlMinutes = env.ACCESS_TOKEN_TTL_MINUTES;
     this.refreshTokenTtlDays = env.REFRESH_TOKEN_TTL_DAYS;
     this.bcryptCost = env.BCRYPT_COST;

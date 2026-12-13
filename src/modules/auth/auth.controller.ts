@@ -9,8 +9,16 @@ import { RequireOrigin } from '../../common/decorators/require-origin.decorator'
 import { AppError } from '../../common/errors/app-error';
 import { AppConfig } from '../../config/app.config';
 import { clearSessionCookies, setSessionCookies } from './auth-cookies';
+import { AccountService } from './account.service';
 import { AuthService } from './auth.service';
+import { EmailBody } from './email.body';
 import { LoginBody } from './login.body';
+import { ResetPasswordBody } from './reset-password.body';
+import { SignUpBody } from './sign-up.body';
+import { VerifyEmailBody } from './verify-email.body';
+
+// The same answer whether or not the address has an account.
+const CODE_REQUESTED = { message: 'If this address can receive a code, it is on its way' } as const;
 
 // Public because the caller has no valid access token yet (or no more). They are protected
 // by the Origin check (every route here) and by stricter throttles.
@@ -20,6 +28,7 @@ import { LoginBody } from './login.body';
 export class AuthController {
   constructor(
     private readonly auth: AuthService,
+    private readonly account: AccountService,
     private readonly config: AppConfig,
   ) {}
 
@@ -57,5 +66,43 @@ export class AuthController {
   ): Promise<void> {
     await this.auth.logout(readCookie(request, REFRESH_COOKIE));
     clearSessionCookies(response, this.config);
+  }
+
+  @Throttle({ default: { limit: 5, ttl: 60_000 } })
+  @Post('sign-up')
+  @HttpCode(202)
+  async signUp(@Body() body: SignUpBody): Promise<typeof CODE_REQUESTED> {
+    await this.account.signUp(body);
+    return CODE_REQUESTED;
+  }
+
+  @Throttle({ default: { limit: 10, ttl: 60_000 } })
+  @Post('verify-email')
+  @HttpCode(204)
+  async verifyEmail(@Body() body: VerifyEmailBody): Promise<void> {
+    await this.account.verifyEmail(body.email, body.code);
+  }
+
+  @Throttle({ default: { limit: 5, ttl: 60_000 } })
+  @Post('resend-verification')
+  @HttpCode(202)
+  async resendVerification(@Body() body: EmailBody): Promise<typeof CODE_REQUESTED> {
+    await this.account.resendVerification(body.email);
+    return CODE_REQUESTED;
+  }
+
+  @Throttle({ default: { limit: 5, ttl: 60_000 } })
+  @Post('forgot-password')
+  @HttpCode(202)
+  async forgotPassword(@Body() body: EmailBody): Promise<typeof CODE_REQUESTED> {
+    await this.account.requestPasswordReset(body.email);
+    return CODE_REQUESTED;
+  }
+
+  @Throttle({ default: { limit: 10, ttl: 60_000 } })
+  @Post('reset-password')
+  @HttpCode(204)
+  async resetPassword(@Body() body: ResetPasswordBody): Promise<void> {
+    await this.account.resetPassword(body.email, body.code, body.newPassword);
   }
 }

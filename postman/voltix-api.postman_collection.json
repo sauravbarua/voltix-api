@@ -71,6 +71,30 @@
     {
       "key": "reviewId",
       "value": ""
+    },
+    {
+      "key": "signUpEmail",
+      "value": ""
+    },
+    {
+      "key": "signUpPassword",
+      "value": ""
+    },
+    {
+      "key": "newPassword",
+      "value": ""
+    },
+    {
+      "key": "otpCode",
+      "value": ""
+    },
+    {
+      "key": "googleState",
+      "value": ""
+    },
+    {
+      "key": "googleCode",
+      "value": ""
     }
   ],
   "event": [
@@ -359,6 +383,221 @@
           ]
         },
         {
+          "name": "Sign up",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{signUpEmail}}\",\n  \"password\": \"{{signUpPassword}}\",\n  \"firstName\": \"Camille\",\n  \"lastName\": \"Martin\",\n  \"acceptsTerms\": true\n}"
+            },
+            "url": "{{baseUrl}}/auth/sign-up",
+            "description": "Always the same answer, whether or not the address is already registered. The code arrives by email: open MailHog (http://localhost:8025) with `pnpm worker:dev` running, and copy it into the `otpCode` variable."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('202 with the generic answer, no cookie', () => {",
+                  "  pm.response.to.have.status(202);",
+                  "  pm.expect(pm.response.json().message).to.be.a('string');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Verify email",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{signUpEmail}}\",\n  \"code\": \"{{otpCode}}\"\n}"
+            },
+            "url": "{{baseUrl}}/auth/verify-email",
+            "description": "The code arrives by email: open MailHog (http://localhost:8025) with `pnpm worker:dev` running, and copy it into the `otpCode` variable."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": ["pm.test('email verified (204)', () => pm.response.to.have.status(204));"]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Resend verification",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{signUpEmail}}\"\n}"
+            },
+            "url": "{{baseUrl}}/auth/resend-verification",
+            "description": "The code arrives by email: open MailHog (http://localhost:8025) with `pnpm worker:dev` running, and copy it into the `otpCode` variable."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('202, or 429 during the 60-second cooldown', () => pm.expect(pm.response.code).to.be.oneOf([202, 429]));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Forgot password",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{signUpEmail}}\"\n}"
+            },
+            "url": "{{baseUrl}}/auth/forgot-password",
+            "description": "The code arrives by email: open MailHog (http://localhost:8025) with `pnpm worker:dev` running, and copy it into the `otpCode` variable."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('202 generic answer (or 429 during the cooldown)', () => pm.expect(pm.response.code).to.be.oneOf([202, 429]));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Reset password",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{signUpEmail}}\",\n  \"code\": \"{{otpCode}}\",\n  \"newPassword\": \"{{newPassword}}\"\n}"
+            },
+            "url": "{{baseUrl}}/auth/reset-password",
+            "description": "The code arrives by email: open MailHog (http://localhost:8025) with `pnpm worker:dev` running, and copy it into the `otpCode` variable."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('password reset (204); every session of the user is revoked', () => pm.response.to.have.status(204));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Google: start",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"acceptsTerms\": true\n}"
+            },
+            "url": "{{baseUrl}}/auth/google/start",
+            "description": "Sets the `oauth_state` cookie (Postman cookie jar) and stores `googleState`. Run it, open the URL from the console in a browser, sign in, and copy the `code` parameter of the page Google redirects to into `googleCode`. Then run `Google: callback` within 10 minutes. The redirect page itself belongs to voltix-web."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200 with the Google URL', () => {",
+                  "  pm.response.to.have.status(200);",
+                  "  pm.expect(pm.response.json().url).to.match(/^https:\\/\\/accounts\\.google\\.com\\//);",
+                  "});",
+                  "// Open this URL in a browser, sign in, then copy `code` from the address bar it lands on.",
+                  "const url = pm.response.json().url;",
+                  "const state = new URL(url).searchParams.get('state');",
+                  "if (state) pm.collectionVariables.set('googleState', state);",
+                  "console.log('Open in a browser:', url);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Google: callback",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"code\": \"{{googleCode}}\",\n  \"state\": \"{{googleState}}\"\n}"
+            },
+            "url": "{{baseUrl}}/auth/google/callback",
+            "description": "Needs the cookie from `Google: start`, `googleState` and a fresh `googleCode` (a code works once)."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('signed in with Google', () => {",
+                  "  pm.response.to.have.status(200);",
+                  "  pm.expect(pm.response.json().user.email).to.be.a('string');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
           "name": "Refresh",
           "request": {
             "method": "POST",
@@ -428,6 +667,42 @@
                   "pm.test('my profile (customer)', () => {",
                   "  pm.response.to.have.status(200);",
                   "  pm.expect(pm.response.json().user.role).to.eql('CUSTOMER');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Update my profile (customer)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{customerToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"firstName\": \"Camille\",\n  \"lastName\": \"Martin\",\n  \"phone\": \"06 12 34 56 78\"\n}"
+            },
+            "url": "{{baseUrl}}/me",
+            "description": "Only firstName, lastName and phone can change here. The phone is stored as +33612345678; send null to remove it."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('profile updated, phone normalized', () => {",
+                  "  pm.response.to.have.status(200);",
+                  "  pm.expect(pm.response.json().user.phone).to.eql('+33612345678');",
                   "});"
                 ]
               }

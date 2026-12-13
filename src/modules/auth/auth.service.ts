@@ -2,7 +2,7 @@ import { Injectable } from '@nestjs/common';
 import type { AuthUser } from '../../common/auth/auth-user';
 import { AppError } from '../../common/errors/app-error';
 import { toAuthUser } from '../users/to-auth-user';
-import { UsersService } from '../users/users.service';
+import { type UserRow, UsersService } from '../users/users.service';
 import { PasswordService } from './password.service';
 import { RefreshTokenService } from './refresh-token.service';
 import { TokenService } from './token.service';
@@ -26,7 +26,8 @@ export class AuthService {
   /** `email` is already lower-cased by the request schema. */
   async login(email: string, password: string): Promise<Session> {
     const row = await this.users.findByEmail(email);
-    const passwordMatches = row
+    // An account without a password (Google only) costs the same as an unknown email.
+    const passwordMatches = row?.passwordHash
       ? await this.passwords.verify(password, row.passwordHash)
       : await this.passwords.verifyUnknownAccount(password);
     // One answer for "no such email" and "wrong password".
@@ -36,6 +37,11 @@ export class AuthService {
     if (!row.emailVerifiedAt)
       throw new AppError('EMAIL_NOT_VERIFIED', 403, 'Email address not verified');
 
+    return this.startSession(row);
+  }
+
+  /** A new family of refresh tokens, for any way of proving who the user is (password, Google). */
+  async startSession(row: UserRow): Promise<Session> {
     const user = toAuthUser(row);
     const refresh = await this.refreshTokens.issue(user.id);
     return { user, accessToken: await this.tokens.signAccess(user), refreshToken: refresh.token };

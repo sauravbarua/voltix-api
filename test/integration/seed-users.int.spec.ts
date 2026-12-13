@@ -42,7 +42,7 @@ describe('seedUsers', () => {
     const [admin] = await client.db.select().from(users).where(eq(users.email, env.ADMIN_EMAIL));
     expect(admin).toMatchObject({ role: 'ADMIN' });
     expect(admin.emailVerifiedAt).not.toBeNull();
-    expect(await compare(env.ADMIN_PASSWORD, admin.passwordHash)).toBe(true);
+    expect(await compare(env.ADMIN_PASSWORD, admin.passwordHash ?? '')).toBe(true);
     expect(await client.db.$count(users)).toBe(6);
   });
 });

@@ -9,6 +9,7 @@ export interface AuthUser {
   role: Role;
   firstName: string;
   lastName: string;
+  phone: string | null;
 }
 
 export interface AuthenticatedRequest extends Request {

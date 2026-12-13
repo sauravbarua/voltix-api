@@ -9,5 +9,6 @@ export function toAuthUser(row: typeof users.$inferSelect): AuthUser {
     role: row.role,
     firstName: row.firstName,
     lastName: row.lastName,
+    phone: row.phone,
   };
 }

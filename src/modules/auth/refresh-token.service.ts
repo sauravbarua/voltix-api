@@ -19,6 +19,7 @@ export interface IssuedRefreshToken {
 }
 
 type Inserter = Pick<Database, 'insert'>;
+type Updater = Pick<Database, 'update'>;
 
 const MS_PER_DAY = 24 * 60 * 60 * 1000;
 
@@ -71,6 +72,14 @@ export class RefreshTokenService {
       .update(refreshTokens)
       .set({ revokedAt: sql`now()` })
       .where(and(inArray(refreshTokens.familyId, family), isNull(refreshTokens.revokedAt)));
+  }
+
+  /** Password reset, or a Google account taking over an unverified one: every session ends. */
+  async revokeAllOf(userId: string, executor: Updater = this.db): Promise<void> {
+    await executor
+      .update(refreshTokens)
+      .set({ revokedAt: sql`now()` })
+      .where(and(eq(refreshTokens.userId, userId), isNull(refreshTokens.revokedAt)));
   }
 
   private async insert(

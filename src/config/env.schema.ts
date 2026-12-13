@@ -43,6 +43,10 @@ export const envSchema = z
       .min(3)
       .refine((value) => value.includes('@'), 'must contain an address'),
     JWT_ACCESS_SECRET: z.string().min(32, 'must be at least 32 characters'),
+    OTP_HMAC_SECRET: z.string().min(32, 'must be at least 32 characters'),
+    GOOGLE_CLIENT_ID: z.string().min(1),
+    GOOGLE_CLIENT_SECRET: z.string().min(1),
+    GOOGLE_REDIRECT_URI: z.url({ protocol: /^https?$/ }),
     ACCESS_TOKEN_TTL_MINUTES: z.coerce.number().int().min(1).max(60).default(15),
     REFRESH_TOKEN_TTL_DAYS: z.coerce.number().int().min(1).max(90).default(7),
     BCRYPT_COST: z.coerce.number().int().min(4).max(15).default(12),
@@ -57,6 +61,14 @@ export const envSchema = z
         code: 'custom',
         path: ['SMTP_PASS'],
         message: 'SMTP_USER and SMTP_PASS must be set together',
+      });
+    }
+    // The redirect target is a page of the web app, which must be allowed to receive the code.
+    if (new URL(env.GOOGLE_REDIRECT_URI).origin !== env.WEB_ORIGIN) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['GOOGLE_REDIRECT_URI'],
+        message: 'must be a page of WEB_ORIGIN',
       });
     }
     if (env.NODE_ENV !== 'production') return;

@@ -21,7 +21,7 @@ describe('buildSeedUsers', () => {
     expect(rows).toHaveLength(1);
     expect(rows[0]).toMatchObject({ email: 'admin@example.test', role: 'ADMIN' });
     expect(rows[0].emailVerifiedAt).toBeInstanceOf(Date);
-    expect(await compare(TEST_ENV.ADMIN_PASSWORD, rows[0].passwordHash)).toBe(true);
+    expect(await compare(TEST_ENV.ADMIN_PASSWORD, rows[0].passwordHash ?? '')).toBe(true);
   });
 
   it('adds five verified demo customers when DEMO_PASSWORD is set', async () => {
@@ -31,7 +31,7 @@ describe('buildSeedUsers', () => {
     expect(customers).toHaveLength(5);
     expect(customers.every((row) => row.email === row.email.toLowerCase())).toBe(true);
     expect(customers.every((row) => row.emailVerifiedAt instanceof Date)).toBe(true);
-    expect(await compare('demo-password', customers[0].passwordHash)).toBe(true);
+    expect(await compare('demo-password', customers[0].passwordHash ?? '')).toBe(true);
     expect(new Set(rows.map((row) => row.email)).size).toBe(6);
   });
 });

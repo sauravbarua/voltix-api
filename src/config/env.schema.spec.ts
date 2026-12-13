@@ -13,6 +13,10 @@ const valid = {
   SMTP_SECURE: 'false',
   MAIL_FROM: 'Voltix <no-reply@voltix.test>',
   JWT_ACCESS_SECRET: 'a-test-secret-with-at-least-32-characters',
+  OTP_HMAC_SECRET: 'another-test-secret-with-at-least-32-chars',
+  GOOGLE_CLIENT_ID: 'test-client-id',
+  GOOGLE_CLIENT_SECRET: 'test-client-secret',
+  GOOGLE_REDIRECT_URI: 'http://localhost:3000/auth/google/callback',
   ADMIN_EMAIL: 'Admin@Example.test',
   ADMIN_PASSWORD: 'admin-password',
 };
@@ -68,6 +72,25 @@ describe('env schema', () => {
       'demo-password',
     );
     expect(() => parseEnv({ ...valid, DEMO_PASSWORD: 'short' })).toThrow('DEMO_PASSWORD');
+  });
+
+  it('reads the OTP and Google settings', () => {
+    expect(parseEnv(valid)).toMatchObject({
+      OTP_HMAC_SECRET: 'another-test-secret-with-at-least-32-chars',
+      GOOGLE_REDIRECT_URI: 'http://localhost:3000/auth/google/callback',
+    });
+  });
+
+  it('rejects a short OTP secret, a blank Google client and a redirect URI outside WEB_ORIGIN', () => {
+    expect(() => parseEnv({ ...valid, OTP_HMAC_SECRET: 'too-short' })).toThrow('OTP_HMAC_SECRET');
+    expect(() => parseEnv({ ...valid, GOOGLE_CLIENT_ID: '' })).toThrow('GOOGLE_CLIENT_ID');
+    expect(() => parseEnv({ ...valid, GOOGLE_CLIENT_SECRET: '' })).toThrow('GOOGLE_CLIENT_SECRET');
+    expect(() => parseEnv({ ...valid, GOOGLE_REDIRECT_URI: 'ftp://localhost:3000/cb' })).toThrow(
+      'GOOGLE_REDIRECT_URI',
+    );
+    expect(() =>
+      parseEnv({ ...valid, GOOGLE_REDIRECT_URI: 'https://evil.test/auth/google/callback' }),
+    ).toThrow('must be a page of WEB_ORIGIN');
   });
 
   it('reads the Redis and mail settings, and treats blank SMTP credentials as not set', () => {
