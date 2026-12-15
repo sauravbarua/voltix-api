@@ -139,6 +139,22 @@ describe('renderEmail', () => {
     expect(email.html).toContain(`${WEB}/account/orders/${order.orderId}`);
   });
 
+  it('leaves out the carrier and the tracking number when the admin gave none', () => {
+    const email = renderEmail(
+      {
+        template: 'ORDER_SHIPPED',
+        to: 'a@example.test',
+        data: { ...order, carrier: null, trackingNumber: null },
+      },
+      WEB,
+    );
+
+    expect(email.text).toContain('est expédiée');
+    expect(email.text).not.toContain('Transporteur');
+    expect(email.html).not.toContain('Numéro de suivi');
+    expect(email.html).toContain(`${WEB}/account/orders/${order.orderId}`);
+  });
+
   it('renders the refund notice with the amount', () => {
     const email = renderEmail(
       { template: 'REFUND_NOTICE', to: 'a@example.test', data: { ...order, amountCents: 126_290 } },

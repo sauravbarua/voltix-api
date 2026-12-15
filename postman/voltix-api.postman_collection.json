@@ -99,6 +99,10 @@
     {
       "key": "idempotencyKey",
       "value": ""
+    },
+    {
+      "key": "adminOrderId",
+      "value": ""
     }
   ],
   "event": [
@@ -1267,6 +1271,193 @@
                   "pm.test('my profile (admin)', () => {",
                   "  pm.response.to.have.status(200);",
                   "  pm.expect(pm.response.json().user.role).to.eql('ADMIN');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "List orders (admin)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/admin/orders?page=1&pageSize=10",
+              "host": ["{{baseUrl}}"],
+              "path": ["admin", "orders"],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "pageSize",
+                  "value": "10"
+                }
+              ]
+            },
+            "description": "Every customer's orders, newest first. Filters: status (PENDING_PAYMENT, PAID, SHIPPED, DELIVERED, CANCELLED, EXPIRED) and search (order number or customer email). pageSize up to 50."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('a page of orders', () => {",
+                  "  pm.response.to.have.status(200);",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body).to.have.all.keys('items', 'page', 'pageSize', 'total');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "List paid orders to ship",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/admin/orders?status=PAID&page=1&pageSize=10",
+              "host": ["{{baseUrl}}"],
+              "path": ["admin", "orders"],
+              "query": [
+                {
+                  "key": "status",
+                  "value": "PAID"
+                },
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "pageSize",
+                  "value": "10"
+                }
+              ]
+            },
+            "description": "Paid orders waiting to be shipped. Stores the first one in adminOrderId, for the three requests below. Pay an order first (Checkout, then the Stripe test card)."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('paid orders', () => {",
+                  "  pm.response.to.have.status(200);",
+                  "  const items = pm.response.json().items;",
+                  "  pm.expect(items.every((order) => order.status === 'PAID')).to.eql(true);",
+                  "  if (items.length > 0) pm.collectionVariables.set('adminOrderId', items[0].id);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Get order (admin)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/admin/orders/{{adminOrderId}}",
+            "description": "Any order, with its customer, items, timeline and tracking."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('order with its customer', () => {",
+                  "  pm.response.to.have.status(200);",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body.id).to.eql(pm.collectionVariables.get('adminOrderId'));",
+                  "  pm.expect(body.customer).to.have.all.keys('id', 'firstName', 'lastName');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Ship order",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/admin/orders/{{adminOrderId}}/ship",
+            "description": "PAID to SHIPPED. Carrier and trackingNumber are optional free text (send {} for none). Queues the shipped email (see MailHog). Any other status is 409 INVALID_ORDER_TRANSITION.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"carrier\": \"Colissimo\",\n  \"trackingNumber\": \"6A12345678901\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('shipped', () => {",
+                  "  pm.response.to.have.status(200);",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body.status).to.eql('SHIPPED');",
+                  "  pm.expect(body.tracking.trackingNumber).to.eql('6A12345678901');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Deliver order",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/admin/orders/{{adminOrderId}}/deliver",
+            "description": "SHIPPED to DELIVERED. Any other status is 409 INVALID_ORDER_TRANSITION."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('delivered', () => {",
+                  "  pm.response.to.have.status(200);",
+                  "  pm.expect(pm.response.json().status).to.eql('DELIVERED');",
                   "});"
                 ]
               }

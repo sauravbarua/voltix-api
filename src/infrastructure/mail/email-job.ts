@@ -32,9 +32,10 @@ export interface OrderConfirmationData extends OrderSummary {
   invoice?: { filename: string; pdfBase64: string };
 }
 
+/** The admin may ship without carrier or tracking number: both are free text and optional. */
 export interface OrderShippedData extends OrderSummary {
-  carrier: string;
-  trackingNumber: string;
+  carrier: string | null;
+  trackingNumber: string | null;
 }
 
 export interface RefundNoticeData extends OrderSummary {

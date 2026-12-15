@@ -7,7 +7,7 @@ import { OrderParams } from './order.params';
 import type { Order } from './order.types';
 import { type OrderPage, OrdersService } from './orders.service';
 
-// Customers only: admins manage orders through /admin/orders (Phase 13). The user id always comes
+// Customers only: admins manage orders through /admin/orders. The user id always comes
 // from the token. These answers hold personal data and are never cached.
 @Roles('CUSTOMER')
 @Controller('orders')

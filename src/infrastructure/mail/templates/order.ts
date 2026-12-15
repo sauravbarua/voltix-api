@@ -100,15 +100,23 @@ ${button('Voir ma commande', link)}`,
 export function renderOrderShipped(job: JobOf<'ORDER_SHIPPED'>, webOrigin: string): RenderedEmail {
   const { firstName, orderId, orderNumber, carrier, trackingNumber }: OrderShippedData = job.data;
   const link = links.order(webOrigin, orderId);
+  const details: [label: string, value: string][] = [];
+  if (carrier) details.push(['Transporteur', carrier]);
+  if (trackingNumber) details.push(['Numéro de suivi', trackingNumber]);
+  const detailsHtml =
+    details.length > 0
+      ? `<p>${details.map(([label, value]) => `${label} : <strong>${escapeHtml(value)}</strong>`).join('<br>')}</p>`
+      : '';
 
   const html = layout(
     webOrigin,
     `Votre commande n° ${orderNumber} est expédiée`,
     `<p>Bonjour ${escapeHtml(firstName)}, votre colis est en route.</p>
-<p>Transporteur : <strong>${escapeHtml(carrier)}</strong><br>Numéro de suivi : <strong>${escapeHtml(trackingNumber)}</strong></p>
+${detailsHtml}
 ${button('Suivre ma commande', link)}`,
   );
-  const text = `Bonjour ${firstName},\n\nVotre commande n° ${orderNumber} est expédiée.\nTransporteur : ${carrier}\nNuméro de suivi : ${trackingNumber}\n\nSuivre ma commande : ${link}\n`;
+  const detailsText = details.map(([label, value]) => `${label} : ${value}\n`).join('');
+  const text = `Bonjour ${firstName},\n\nVotre commande n° ${orderNumber} est expédiée.\n${detailsText}\nSuivre ma commande : ${link}\n`;
 
   return {
     to: job.to,
