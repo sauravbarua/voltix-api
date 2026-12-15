@@ -53,6 +53,12 @@ export const envSchema = z
     CART_TTL_DAYS: z.coerce.number().int().min(1).max(365).default(30),
     SHIPPING_FEE_CENTS: z.coerce.number().int().min(0).default(490),
     FREE_SHIPPING_THRESHOLD_CENTS: z.coerce.number().int().min(0).default(5000),
+    // Test mode only. The prefix check catches a pasted publishable key (pk_) or a restricted one (rk_).
+    STRIPE_SECRET_KEY: z
+      .string()
+      .regex(/^sk_(test|live)_\S+$/, 'must be a Stripe secret key (sk_test_...)'),
+    // How long a pending order holds its stock. Stripe refuses a session shorter than 30 minutes or longer than 24 hours.
+    CHECKOUT_RESERVATION_MINUTES: z.coerce.number().int().min(30).max(1380).default(30),
     ADMIN_EMAIL: z.string().trim().toLowerCase().pipe(z.email()),
     ADMIN_PASSWORD: password,
     // A blank value (as in .env.example) means "no demo customers".
@@ -75,6 +81,13 @@ export const envSchema = z
       });
     }
     if (env.NODE_ENV !== 'production') return;
+    if (env.STRIPE_SECRET_KEY.startsWith('sk_live_')) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['STRIPE_SECRET_KEY'],
+        message: 'a live key is refused: this project runs in Stripe test mode only',
+      });
+    }
     if (!env.SMTP_USER) {
       ctx.addIssue({
         code: 'custom',

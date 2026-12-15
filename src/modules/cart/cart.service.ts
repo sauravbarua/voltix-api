@@ -58,6 +58,22 @@ export class CartService {
     return this.load((await this.findCartId(this.db, owner)) ?? null);
   }
 
+  /**
+   * The user's cart as checkout must see it, inside the checkout transaction. The cart row is
+   * locked without waiting, so a user's checkouts run one at a time and a second one is refused
+   * at once (a Postgres 55P03 error). NO KEY UPDATE keeps adding to the cart possible.
+   * The category index is passed in: loading it here would take a second connection while this
+   * transaction holds one, and enough parallel checkouts would then wait for each other forever.
+   */
+  async lockForCheckout(tx: Transaction, userId: string, index: CategoryIndex): Promise<Cart> {
+    const [cart] = await tx
+      .select({ id: carts.id })
+      .from(carts)
+      .where(eq(carts.userId, userId))
+      .for('no key update', { noWait: true });
+    return this.load(cart?.id ?? null, tx, index);
+  }
+
   /** Adds units to a line, or starts it. The line is capped at 10 units. */
   async add(owner: CartOwner, input: { variantId: string; quantity: number }): Promise<CartChange> {
     const index = await this.categories.loadIndex();
@@ -240,7 +256,11 @@ export class CartService {
   }
 
   /** `null` is a visitor who has no cart yet: an empty cart, nothing stored. */
-  private async load(cartId: string | null): Promise<Cart> {
+  private async load(
+    cartId: string | null,
+    reader: Reader = this.db,
+    known?: CategoryIndex,
+  ): Promise<Cart> {
     const shipping = {
       shippingFeeCents: this.config.shippingFeeCents,
       freeShippingThresholdCents: this.config.freeShippingThresholdCents,
@@ -248,8 +268,8 @@ export class CartService {
     const empty = { rows: [], images: [], labels: new Map<string, string>(), shipping };
     if (cartId === null) return buildCart({ id: NO_CART_ID, ...empty });
 
-    const index = await this.categories.loadIndex();
-    const found = await this.db
+    const index = known ?? (await this.categories.loadIndex());
+    const found = await reader
       .select({
         id: cartItems.id,
         quantity: cartItems.quantity,
@@ -288,7 +308,7 @@ export class CartService {
       sellable: row.isActive && row.status === 'ACTIVE' && index.isVisible(row.categoryId),
     }));
     const [images, values] = await Promise.all([
-      this.db
+      reader
         .select({
           productId: productImages.productId,
           variantId: productImages.variantId,
@@ -298,7 +318,7 @@ export class CartService {
         .from(productImages)
         .where(inArray(productImages.productId, [...new Set(rows.map((row) => row.productId))]))
         .orderBy(asc(productImages.position), asc(productImages.id)),
-      this.db
+      reader
         .select({
           variantId: variantAttributeValues.variantId,
           type: attributeDefinitions.type,

@@ -13,7 +13,8 @@ export class HousekeepingScheduler implements OnApplicationBootstrap {
   constructor(@InjectQueue(QUEUE_NAMES.housekeeping) private readonly queue: Queue) {}
 
   async onApplicationBootstrap(): Promise<void> {
-    const name = HOUSEKEEPING_JOBS.deleteExpiredGuestCarts;
-    await this.queue.upsertJobScheduler(name, { every: FIVE_MINUTES_MS }, { name });
+    for (const name of Object.values(HOUSEKEEPING_JOBS)) {
+      await this.queue.upsertJobScheduler(name, { every: FIVE_MINUTES_MS }, { name });
+    }
   }
 }

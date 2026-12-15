@@ -2,6 +2,7 @@ import { Processor, WorkerHost } from '@nestjs/bullmq';
 import { Logger } from '@nestjs/common';
 import type { Job } from 'bullmq';
 import { GuestCartCleanup } from '../../modules/cart/guest-cart-cleanup.service';
+import { OrderLifecycle } from '../../modules/orders/order-lifecycle';
 import { QUEUE_NAMES } from '../queues/queue-names';
 import { HOUSEKEEPING_JOBS } from './housekeeping-jobs';
 
@@ -9,7 +10,10 @@ import { HOUSEKEEPING_JOBS } from './housekeeping-jobs';
 export class HousekeepingProcessor extends WorkerHost {
   private readonly logger = new Logger(HousekeepingProcessor.name);
 
-  constructor(private readonly guestCarts: GuestCartCleanup) {
+  constructor(
+    private readonly guestCarts: GuestCartCleanup,
+    private readonly orderLifecycle: OrderLifecycle,
+  ) {
     super();
   }
 
@@ -19,6 +23,11 @@ export class HousekeepingProcessor extends WorkerHost {
       case HOUSEKEEPING_JOBS.deleteExpiredGuestCarts: {
         const deleted = await this.guestCarts.deleteExpired();
         if (deleted > 0) this.logger.log(`Deleted ${deleted} expired guest cart(s)`);
+        return;
+      }
+      case HOUSEKEEPING_JOBS.expireStaleOrders: {
+        const expired = await this.orderLifecycle.expireStale();
+        if (expired > 0) this.logger.log(`Expired ${expired} stale order(s)`);
         return;
       }
       default:

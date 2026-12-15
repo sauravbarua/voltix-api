@@ -5,6 +5,8 @@ import { QUEUE_NAMES } from '../../src/infrastructure/queues/queue-names';
 import { WorkerModule } from '../../src/worker.module';
 import { startTestRedis, type TestRedis } from '../helpers/test-redis';
 
+const FIVE_MINUTES_MS = 300_000;
+
 describe('the worker module', () => {
   let redis: TestRedis;
 
@@ -31,19 +33,25 @@ describe('the worker module', () => {
     return { worker, queue };
   }
 
-  // The pending jobs are not counted: the running worker consumes one and schedules the next,
-  // so their number depends on timing. The scheduler is the thing that must exist once.
-  it('starts, and registers the guest cart cleanup once however many times a worker starts', async () => {
+  // Scheduler ids are stable, so booting a second worker adds nothing. Which job is waiting right
+  // now depends on timing, so the test reads the schedulers only.
+  const registered = async (queue: Queue) =>
+    (await queue.getJobSchedulers())
+      .map((scheduler) => ({ key: scheduler.key, every: scheduler.every }))
+      .sort((a, b) => a.key.localeCompare(b.key));
+
+  it('starts, and registers each repeating job once however many times a worker starts', async () => {
+    const expected = [
+      { key: 'delete-expired-guest-carts', every: FIVE_MINUTES_MS },
+      { key: 'expire-stale-orders', every: FIVE_MINUTES_MS },
+    ];
+
     const first = await bootWorker();
-    expect(await first.queue.getJobSchedulers()).toMatchObject([
-      { key: 'delete-expired-guest-carts', every: 300_000 },
-    ]);
+    expect(await registered(first.queue)).toEqual(expected);
     await first.worker.close();
 
     const second = await bootWorker();
-    expect(await second.queue.getJobSchedulers()).toMatchObject([
-      { key: 'delete-expired-guest-carts', every: 300_000 },
-    ]);
+    expect(await registered(second.queue)).toEqual(expected);
     await second.worker.close();
   });
 });

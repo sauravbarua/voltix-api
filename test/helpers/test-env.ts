@@ -14,6 +14,7 @@ export const TEST_ENV = {
   GOOGLE_CLIENT_ID: 'test-client-id.apps.googleusercontent.com',
   GOOGLE_CLIENT_SECRET: 'test-client-secret',
   GOOGLE_REDIRECT_URI: 'http://localhost:3000/auth/google/callback',
+  STRIPE_SECRET_KEY: 'sk_test_voltix_tests_only',
   ADMIN_EMAIL: 'admin@example.test',
   ADMIN_PASSWORD: 'test-admin-password',
   BCRYPT_COST: '4',

@@ -24,6 +24,8 @@ export class AppConfig {
   readonly cartTtlDays: number;
   readonly shippingFeeCents: number;
   readonly freeShippingThresholdCents: number;
+  readonly stripeSecretKey: string;
+  readonly checkoutReservationMinutes: number;
 
   constructor(env: Env) {
     this.nodeEnv = env.NODE_ENV;
@@ -49,5 +51,7 @@ export class AppConfig {
     this.cartTtlDays = env.CART_TTL_DAYS;
     this.shippingFeeCents = env.SHIPPING_FEE_CENTS;
     this.freeShippingThresholdCents = env.FREE_SHIPPING_THRESHOLD_CENTS;
+    this.stripeSecretKey = env.STRIPE_SECRET_KEY;
+    this.checkoutReservationMinutes = env.CHECKOUT_RESERVATION_MINUTES;
   }
 }

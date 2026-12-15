@@ -6,12 +6,23 @@ import { HousekeepingProcessor } from './infrastructure/housekeeping/housekeepin
 import { HousekeepingScheduler } from './infrastructure/housekeeping/housekeeping.scheduler';
 import { EmailProcessor } from './infrastructure/mail/email.processor';
 import { MailService, mailTransportProvider } from './infrastructure/mail/mail.service';
+import { PaymentsModule } from './infrastructure/payments/payments.module';
 import { QueuesModule } from './infrastructure/queues/queues.module';
 import { GuestCartCleanup } from './modules/cart/guest-cart-cleanup.service';
+import { InventoryModule } from './modules/inventory/inventory.module';
+import { OrderLifecycle } from './modules/orders/order-lifecycle';
+import { OrdersProcessor } from './modules/orders/orders.processor';
 
 /** The worker process: no HTTP, only the queue processors. Later phases add theirs here. */
 @Module({
-  imports: [AppConfigModule, LoggingModule, DatabaseModule, QueuesModule],
+  imports: [
+    AppConfigModule,
+    LoggingModule,
+    DatabaseModule,
+    QueuesModule,
+    InventoryModule,
+    PaymentsModule,
+  ],
   providers: [
     EmailProcessor,
     MailService,
@@ -19,6 +30,8 @@ import { GuestCartCleanup } from './modules/cart/guest-cart-cleanup.service';
     GuestCartCleanup,
     HousekeepingProcessor,
     HousekeepingScheduler,
+    OrderLifecycle,
+    OrdersProcessor,
   ],
 })
 export class WorkerModule {}

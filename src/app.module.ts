@@ -18,7 +18,9 @@ import { CartModule } from './modules/cart/cart.module';
 import { CatalogModule } from './modules/catalog/catalog.module';
 import { CategoriesModule } from './modules/categories/categories.module';
 import { HealthModule } from './modules/health/health.module';
+import { CheckoutModule } from './modules/checkout/checkout.module';
 import { InventoryModule } from './modules/inventory/inventory.module';
+import { OrdersModule } from './modules/orders/orders.module';
 import { ProductsModule } from './modules/products/products.module';
 import { SearchModule } from './modules/search/search.module';
 import { UsersModule } from './modules/users/users.module';
@@ -42,6 +44,8 @@ import { UsersModule } from './modules/users/users.module';
     AddressesModule,
     AuthModule,
     CartModule,
+    OrdersModule,
+    CheckoutModule,
   ],
   providers: [
     { provide: APP_GUARD, useClass: ThrottlerGuard },

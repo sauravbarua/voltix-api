@@ -1,23 +1,38 @@
 import type { Job } from 'bullmq';
 import type { GuestCartCleanup } from '../../modules/cart/guest-cart-cleanup.service';
+import type { OrderLifecycle } from '../../modules/orders/order-lifecycle';
 import { HOUSEKEEPING_JOBS } from './housekeeping-jobs';
 import { HousekeepingProcessor } from './housekeeping.processor';
 
 const job = (name: string) => ({ name }) as Job;
 
+const processorWith = (guestCarts: object, orderLifecycle: object = {}) =>
+  new HousekeepingProcessor(guestCarts as GuestCartCleanup, orderLifecycle as OrderLifecycle);
+
 describe('HousekeepingProcessor', () => {
   it('runs the guest cart cleanup for its job', async () => {
     const deleteExpired = vi.fn().mockResolvedValue(3);
-    const processor = new HousekeepingProcessor({ deleteExpired } as unknown as GuestCartCleanup);
+    const processor = processorWith({ deleteExpired });
 
     await processor.process(job(HOUSEKEEPING_JOBS.deleteExpiredGuestCarts));
 
     expect(deleteExpired).toHaveBeenCalledTimes(1);
   });
 
+  it('expires the stale orders for its job', async () => {
+    const expireStale = vi.fn().mockResolvedValue(2);
+    const deleteExpired = vi.fn();
+    const processor = processorWith({ deleteExpired }, { expireStale });
+
+    await processor.process(job(HOUSEKEEPING_JOBS.expireStaleOrders));
+
+    expect(expireStale).toHaveBeenCalledTimes(1);
+    expect(deleteExpired).not.toHaveBeenCalled();
+  });
+
   it('fails on a job it does not know, so a typo is not silently dropped', async () => {
     const deleteExpired = vi.fn();
-    const processor = new HousekeepingProcessor({ deleteExpired } as unknown as GuestCartCleanup);
+    const processor = processorWith({ deleteExpired });
 
     await expect(processor.process(job('no-such-job'))).rejects.toThrow(
       'Unknown housekeeping job: no-such-job',
@@ -27,7 +42,7 @@ describe('HousekeepingProcessor', () => {
 
   it('lets a failing cleanup fail the job, so BullMQ retries it', async () => {
     const deleteExpired = vi.fn().mockRejectedValue(new Error('database down'));
-    const processor = new HousekeepingProcessor({ deleteExpired } as unknown as GuestCartCleanup);
+    const processor = processorWith({ deleteExpired });
 
     await expect(processor.process(job(HOUSEKEEPING_JOBS.deleteExpiredGuestCarts))).rejects.toThrow(
       'database down',

@@ -17,6 +17,7 @@ const valid = {
   GOOGLE_CLIENT_ID: 'test-client-id',
   GOOGLE_CLIENT_SECRET: 'test-client-secret',
   GOOGLE_REDIRECT_URI: 'http://localhost:3000/auth/google/callback',
+  STRIPE_SECRET_KEY: 'sk_test_abc123',
   ADMIN_EMAIL: 'Admin@Example.test',
   ADMIN_PASSWORD: 'admin-password',
 };
@@ -119,6 +120,41 @@ describe('env schema', () => {
     expect(() => parseEnv({ ...valid, SHIPPING_FEE_CENTS: '-1' })).toThrow('SHIPPING_FEE_CENTS');
     expect(() => parseEnv({ ...valid, FREE_SHIPPING_THRESHOLD_CENTS: '49.5' })).toThrow(
       'FREE_SHIPPING_THRESHOLD_CENTS',
+    );
+  });
+
+  it('reads the Stripe key and the reservation time, 30 minutes by default', () => {
+    expect(parseEnv(valid)).toMatchObject({
+      STRIPE_SECRET_KEY: 'sk_test_abc123',
+      CHECKOUT_RESERVATION_MINUTES: 30,
+    });
+    expect(
+      parseEnv({ ...valid, CHECKOUT_RESERVATION_MINUTES: '90' }).CHECKOUT_RESERVATION_MINUTES,
+    ).toBe(90);
+  });
+
+  it('rejects a reservation outside what Stripe allows (30 minutes to 23 hours here)', () => {
+    expect(() => parseEnv({ ...valid, CHECKOUT_RESERVATION_MINUTES: '29' })).toThrow(
+      'CHECKOUT_RESERVATION_MINUTES',
+    );
+    expect(() => parseEnv({ ...valid, CHECKOUT_RESERVATION_MINUTES: '1381' })).toThrow(
+      'CHECKOUT_RESERVATION_MINUTES',
+    );
+    expect(() => parseEnv({ ...valid, CHECKOUT_RESERVATION_MINUTES: '45.5' })).toThrow(
+      'CHECKOUT_RESERVATION_MINUTES',
+    );
+  });
+
+  it('accepts only a Stripe secret key, and refuses a live one in production', () => {
+    expect(() => parseEnv({ ...valid, STRIPE_SECRET_KEY: 'pk_test_abc123' })).toThrow(
+      'STRIPE_SECRET_KEY',
+    );
+    expect(() => parseEnv({ ...valid, STRIPE_SECRET_KEY: '' })).toThrow('STRIPE_SECRET_KEY');
+    expect(parseEnv({ ...valid, STRIPE_SECRET_KEY: 'sk_live_abc123' })).toMatchObject({
+      NODE_ENV: 'test',
+    });
+    expect(() => parseEnv({ ...production, STRIPE_SECRET_KEY: 'sk_live_abc123' })).toThrow(
+      'test mode only',
     );
   });
 
