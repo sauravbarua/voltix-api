@@ -81,6 +81,10 @@
       "value": ""
     },
     {
+      "key": "newPassword",
+      "value": "new-Passw0rd-voltix"
+    },
+    {
       "key": "otpCode",
       "value": ""
     },
@@ -467,6 +471,65 @@
           ]
         },
         {
+          "name": "Forgot password",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{signUpEmail}}\"\n}"
+            },
+            "url": "{{baseUrl}}/auth/forgot-password",
+            "description": "Always 202, whether or not the address has an account. The code arrives by email: open MailHog (http://localhost:8025) with `pnpm worker:dev` running, and copy it into the `otpCode` variable. Uses the sign-up account so the demo customer keeps its password. Limited to 5 a minute."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"202 (or 429 when called too often)\", () => pm.expect(pm.response.code).to.be.oneOf([202, 429]));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Reset password",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{signUpEmail}}\",\n  \"code\": \"{{otpCode}}\",\n  \"newPassword\": \"{{newPassword}}\"\n}"
+            },
+            "url": "{{baseUrl}}/auth/reset-password",
+            "description": "Sets `newPassword` on the sign-up account, ends all its sessions and uses up the code. A wrong code gives 400 `OTP_INVALID`, an old one `OTP_EXPIRED`. Afterwards `signUpPassword` holds the new password."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"password reset (204)\", () => pm.response.to.have.status(204));",
+                  "if (pm.response.code === 204) pm.collectionVariables.set(\"signUpPassword\", pm.collectionVariables.get(\"newPassword\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
           "name": "Google: start",
           "request": {
             "method": "POST",
@@ -763,6 +826,135 @@
                   "  pm.expect(pm.response.json().user.phone).to.eql('+33612345678');",
                   "});"
                 ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "List my addresses",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{customerToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/me/addresses",
+            "description": "The default address comes first, then the newest. A book with addresses has exactly one default."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('address book listed, default first', () => {",
+                  "  pm.response.to.have.status(200);",
+                  "  const { items } = pm.response.json();",
+                  "  pm.expect(items).to.be.an('array');",
+                  "  if (items.length > 0) pm.expect(items.filter((a) => a.isDefault)).to.have.length(1);",
+                  "  if (items.length > 0) pm.collectionVariables.set('addressId', items[0].id);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Create address",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{customerToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/me/addresses",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"label\": \"Maison\",\n  \"firstName\": \"Camille\",\n  \"lastName\": \"Martin\",\n  \"line1\": \"12 rue de la Paix\",\n  \"line2\": null,\n  \"postalCode\": \"75002\",\n  \"city\": \"Paris\",\n  \"phone\": \"06 12 34 56 78\"\n}"
+            },
+            "description": "The first address of a book becomes the default. Add \"isDefault\": true to make a later one the default. At most 10 addresses. Metropolitan France only: postal codes 01000 to 95999."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('address created, phone in international form', () => {",
+                  "  pm.response.to.have.status(201);",
+                  "  const address = pm.response.json();",
+                  "  pm.expect(address.phone).to.eql('+33612345678');",
+                  "  pm.expect(address.country).to.eql('FR');",
+                  "  pm.collectionVariables.set('addressId', address.id);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Update address",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{customerToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/me/addresses/{{addressId}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"city\": \"Lyon\",\n  \"postalCode\": \"69003\",\n  \"label\": null\n}"
+            },
+            "description": "Send only the fields to change. null clears label and line2. {\"isDefault\": true} makes it the default; false is refused."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('address updated', () => {",
+                  "  pm.response.to.have.status(200);",
+                  "  pm.expect(pm.response.json().city).to.eql('Lyon');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Delete address",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{customerToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/me/addresses/{{addressId}}",
+            "description": "Deleting the default hands the role to the newest address left."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": ["pm.test('address deleted (204)', () => pm.response.to.have.status(204));"]
               }
             }
           ]
