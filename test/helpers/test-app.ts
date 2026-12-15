@@ -35,7 +35,7 @@ export async function startTestApp(
     REDIS_URL: redis.url,
   });
   const moduleRef = await override(Test.createTestingModule({ imports: [AppModule] })).compile();
-  const app = moduleRef.createNestApplication<NestExpressApplication>();
+  const app = moduleRef.createNestApplication<NestExpressApplication>({ rawBody: true });
   configureApp(app, app.get(AppConfig));
   await app.init();
   const db = drizzle(database.url);

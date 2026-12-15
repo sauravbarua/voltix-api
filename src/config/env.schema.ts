@@ -57,6 +57,10 @@ export const envSchema = z
     STRIPE_SECRET_KEY: z
       .string()
       .regex(/^sk_(test|live)_\S+$/, 'must be a Stripe secret key (sk_test_...)'),
+    // The signing secret `stripe listen` prints (whsec_...), or the one of the endpoint in the dashboard.
+    STRIPE_WEBHOOK_SECRET: z
+      .string()
+      .regex(/^whsec_\S+$/, 'must be a Stripe webhook signing secret (whsec_...)'),
     // How long a pending order holds its stock. Stripe refuses a session shorter than 30 minutes or longer than 24 hours.
     CHECKOUT_RESERVATION_MINUTES: z.coerce.number().int().min(30).max(1380).default(30),
     ADMIN_EMAIL: z.string().trim().toLowerCase().pipe(z.email()),

@@ -18,6 +18,7 @@ const valid = {
   GOOGLE_CLIENT_SECRET: 'test-client-secret',
   GOOGLE_REDIRECT_URI: 'http://localhost:3000/auth/google/callback',
   STRIPE_SECRET_KEY: 'sk_test_abc123',
+  STRIPE_WEBHOOK_SECRET: 'whsec_abc123',
   ADMIN_EMAIL: 'Admin@Example.test',
   ADMIN_PASSWORD: 'admin-password',
 };
@@ -155,6 +156,16 @@ describe('env schema', () => {
     });
     expect(() => parseEnv({ ...production, STRIPE_SECRET_KEY: 'sk_live_abc123' })).toThrow(
       'test mode only',
+    );
+  });
+
+  it('accepts only a Stripe webhook signing secret', () => {
+    expect(parseEnv(valid).STRIPE_WEBHOOK_SECRET).toBe('whsec_abc123');
+    expect(() => parseEnv({ ...valid, STRIPE_WEBHOOK_SECRET: 'sk_test_abc123' })).toThrow(
+      'STRIPE_WEBHOOK_SECRET',
+    );
+    expect(() => parseEnv({ ...valid, STRIPE_WEBHOOK_SECRET: '' })).toThrow(
+      'STRIPE_WEBHOOK_SECRET',
     );
   });
 

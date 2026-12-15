@@ -22,6 +22,7 @@ export default defineConfig({
       GOOGLE_CLIENT_SECRET: 'test-client-secret',
       GOOGLE_REDIRECT_URI: 'http://localhost:3000/auth/google/callback',
       STRIPE_SECRET_KEY: 'sk_test_voltix_tests_only',
+      STRIPE_WEBHOOK_SECRET: 'whsec_voltix_tests_only',
       ADMIN_EMAIL: 'admin@example.test',
       ADMIN_PASSWORD: 'admin-password',
       BCRYPT_COST: '4',

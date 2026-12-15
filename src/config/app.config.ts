@@ -25,6 +25,7 @@ export class AppConfig {
   readonly shippingFeeCents: number;
   readonly freeShippingThresholdCents: number;
   readonly stripeSecretKey: string;
+  readonly stripeWebhookSecret: string;
   readonly checkoutReservationMinutes: number;
 
   constructor(env: Env) {
@@ -52,6 +53,7 @@ export class AppConfig {
     this.shippingFeeCents = env.SHIPPING_FEE_CENTS;
     this.freeShippingThresholdCents = env.FREE_SHIPPING_THRESHOLD_CENTS;
     this.stripeSecretKey = env.STRIPE_SECRET_KEY;
+    this.stripeWebhookSecret = env.STRIPE_WEBHOOK_SECRET;
     this.checkoutReservationMinutes = env.CHECKOUT_RESERVATION_MINUTES;
   }
 }

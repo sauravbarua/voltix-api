@@ -59,6 +59,24 @@ export class StripeService {
   }
 
   /**
+   * Gives the customer back what a paid-after-expiry order cost. The key makes a repeated call for
+   * the same order return the same refund; a payment that is already fully refunded counts as done.
+   */
+  async refundPayment(paymentIntentId: string, orderId: string): Promise<void> {
+    try {
+      await this.stripe.refunds.create(
+        { payment_intent: paymentIntentId, metadata: { orderId } },
+        { idempotencyKey: `refund-${orderId}` },
+      );
+    } catch (error) {
+      if (error instanceof Stripe.errors.StripeError && error.code === 'charge_already_refunded')
+        return;
+      this.logger.error(`Could not refund the payment of order ${orderId}: ${describe(error)}`);
+      throw new AppError('PAYMENT_PROVIDER_ERROR', 502, 'The refund could not be created');
+    }
+  }
+
+  /**
    * Closes a session so the customer cannot pay for an order that no longer holds its stock.
    * Best effort: a session that is already closed or paid is not an error here, and the webhook
    * (Phase 12) handles a payment that still gets through.

@@ -21,6 +21,7 @@ export class FakeStripe {
   readonly created: CheckoutSessionInput[] = [];
   /** Session ids closed through `expireCheckoutSession`, in order. */
   readonly expired: string[] = [];
+  readonly refunds: { paymentIntentId: string; orderId: string }[] = [];
   /** The next `createCheckoutSession` call fails like a Stripe outage. */
   failNextCreate = false;
   private counter = 0;
@@ -58,6 +59,11 @@ export class FakeStripe {
     const session = this.sessions.get(sessionId);
     if (session) session.open = false;
     this.expired.push(sessionId);
+    return Promise.resolve();
+  }
+
+  refundPayment(paymentIntentId: string, orderId: string): Promise<void> {
+    this.refunds.push({ paymentIntentId, orderId });
     return Promise.resolve();
   }
 }

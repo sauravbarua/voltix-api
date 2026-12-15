@@ -1,8 +1,9 @@
 import { Module } from '@nestjs/common';
 import { StripeService } from './stripe.service';
+import { StripeWebhookVerifier } from './stripe-webhook-verifier';
 
 @Module({
-  providers: [StripeService],
-  exports: [StripeService],
+  providers: [StripeService, StripeWebhookVerifier],
+  exports: [StripeService, StripeWebhookVerifier],
 })
 export class PaymentsModule {}

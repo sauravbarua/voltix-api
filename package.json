@@ -36,7 +36,8 @@
     "docker:ps": "docker compose -f compose.dev.yml ps",
     "docker:reset": "docker compose -f compose.dev.yml down -v",
     "docker:build": "docker compose -f compose.dev.yml build api",
-    "prepare": "husky"
+    "prepare": "husky",
+    "stripe:listen": "stripe listen --events checkout.session.completed,checkout.session.expired --forward-to localhost:4000/api/v1/webhooks/stripe"
   },
   "lint-staged": {
     "*.{ts,mts,mjs}": [
