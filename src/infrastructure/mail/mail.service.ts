@@ -11,6 +11,7 @@ export interface MailTransport {
     subject: string;
     html: string;
     text: string;
+    attachments?: { filename: string; content: Buffer; contentType: string }[];
   }): Promise<unknown>;
   close(): void;
 }

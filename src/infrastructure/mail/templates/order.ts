@@ -49,7 +49,7 @@ export function renderOrderConfirmation(
   const html = layout(
     webOrigin,
     `Merci pour votre commande n° ${orderNumber}`,
-    `<p>Bonjour ${escapeHtml(firstName)}, votre paiement est confirmé. Voici le récapitulatif de votre commande.</p>
+    `<p>Bonjour ${escapeHtml(firstName)}, votre paiement est confirmé. Voici le récapitulatif de votre commande.${job.data.invoice ? ' Votre facture est jointe à ce message.' : ''}</p>
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-top:1px solid #e5e7eb;margin-top:16px">${rows}</table>
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-top:1px solid #e5e7eb;margin-top:8px">${totalRows}</table>
 <p style="color:#6b7280;margin:4px 0 0">Dont TVA : ${formatCents(job.data.vatIncludedCents)}</p>
@@ -60,7 +60,7 @@ ${button('Voir ma commande', link)}`,
   const text = [
     `Bonjour ${firstName},`,
     '',
-    `Votre paiement est confirmé pour la commande n° ${orderNumber}.`,
+    `Votre paiement est confirmé pour la commande n° ${orderNumber}.${job.data.invoice ? ' Votre facture est jointe à ce message.' : ''}`,
     '',
     ...lines.map(
       (line) =>
@@ -77,11 +77,23 @@ ${button('Voir ma commande', link)}`,
     '',
   ].join('\n');
 
+  const { invoice } = job.data;
   return {
     to: job.to,
     subject: `Voltix : confirmation de votre commande n° ${orderNumber}`,
     html,
     text,
+    ...(invoice
+      ? {
+          attachments: [
+            {
+              filename: invoice.filename,
+              content: Buffer.from(invoice.pdfBase64, 'base64'),
+              contentType: 'application/pdf',
+            },
+          ],
+        }
+      : {}),
   };
 }
 

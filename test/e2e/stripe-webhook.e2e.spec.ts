@@ -150,6 +150,12 @@ describe('POST /webhooks/stripe', () => {
           lines: [expect.anything(), expect.anything()],
         },
       });
+      const invoice = (mails[0].data as { invoice?: { filename: string; pdfBase64: string } })
+        .invoice;
+      expect(invoice?.filename).toMatch(/^facture-FA-.+\.pdf$/);
+      expect(Buffer.from(invoice?.pdfBase64 ?? '', 'base64').toString('latin1')).toMatch(
+        /^%PDF-1\.4/,
+      );
       expect(await eventRow(event.id)).toMatchObject({
         outcome: 'PAID',
         processedAt: expect.any(Date) as Date,

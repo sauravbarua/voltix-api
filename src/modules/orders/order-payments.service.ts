@@ -9,6 +9,8 @@ import type { EmailJob } from '../../infrastructure/mail/email-job';
 import { EmailQueue } from '../../infrastructure/mail/email.queue';
 import { StripeService } from '../../infrastructure/payments/stripe.service';
 import { InventoryService } from '../inventory/inventory.service';
+import { buildInvoice, invoiceFilename } from '../invoices/invoice';
+import { renderInvoicePdf } from '../invoices/invoice-pdf';
 import { OrderLifecycle } from './order-lifecycle';
 
 export const PAID_AFTER_EXPIRY_REFUNDED = 'PAID_AFTER_EXPIRY_REFUNDED';
@@ -158,6 +160,9 @@ export class OrderPayments {
     const loaded = await this.loadForEmail(orderId);
     if (!loaded) return;
     const { order, firstName, items } = loaded;
+    const invoice = order.paidAt
+      ? buildInvoice({ ...order, paidAt: order.paidAt }, items)
+      : undefined;
     await this.enqueue(
       {
         template: 'ORDER_CONFIRMATION',
@@ -178,6 +183,14 @@ export class OrderPayments {
           totalCents: order.totalCents,
           vatIncludedCents: order.vatIncludedCents,
           shippingAddress: order.shippingAddress,
+          ...(invoice
+            ? {
+                invoice: {
+                  filename: invoiceFilename(invoice),
+                  pdfBase64: renderInvoicePdf(invoice).toString('base64'),
+                },
+              }
+            : {}),
         },
       },
       `order-confirmation-${orderId}`,

@@ -28,6 +28,8 @@ export interface OrderConfirmationData extends OrderSummary {
   totalCents: number;
   vatIncludedCents: number;
   shippingAddress: AddressSnapshot;
+  /** The invoice PDF to attach, as base64: queue data is JSON. */
+  invoice?: { filename: string; pdfBase64: string };
 }
 
 export interface OrderShippedData extends OrderSummary {
@@ -52,4 +54,5 @@ export interface RenderedEmail {
   subject: string;
   html: string;
   text: string;
+  attachments?: { filename: string; content: Buffer; contentType: string }[];
 }

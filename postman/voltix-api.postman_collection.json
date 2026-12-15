@@ -1174,6 +1174,37 @@
           ]
         },
         {
+          "name": "Download invoice (PDF)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{customerToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/orders/{{orderId}}/invoice",
+            "description": "The invoice of the order in {{orderId}}, as a PDF (DEMO invoice: fictional seller, no legal value). 200 once the order is paid; 404 while it is not, or when it is not yours. In Postman use Send and Download to save the file."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('a PDF once paid, 404 before', () => {",
+                  "  pm.expect(pm.response.code).to.be.oneOf([200, 404]);",
+                  "  if (pm.response.code === 200) {",
+                  "    pm.expect(pm.response.headers.get('Content-Type')).to.include('application/pdf');",
+                  "    pm.expect(pm.response.headers.get('Content-Disposition')).to.include('facture-FA-');",
+                  "  }",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
           "name": "Cancel order",
           "request": {
             "method": "POST",

@@ -71,6 +71,38 @@ describe('renderEmail', () => {
     expect(text).toContain(`${WEB}/account/orders/${order.orderId}`);
   });
 
+  it('attaches the invoice to the order confirmation when the job carries one, and only then', () => {
+    const plain = renderEmail(
+      { template: 'ORDER_CONFIRMATION', to: 'a@example.test', data: confirmation },
+      WEB,
+    );
+    const withInvoice = renderEmail(
+      {
+        template: 'ORDER_CONFIRMATION',
+        to: 'a@example.test',
+        data: {
+          ...confirmation,
+          invoice: {
+            filename: 'facture-FA-1.pdf',
+            pdfBase64: Buffer.from('%PDF-demo').toString('base64'),
+          },
+        },
+      },
+      WEB,
+    );
+
+    expect(plain.attachments).toBeUndefined();
+    expect(withInvoice.attachments).toEqual([
+      {
+        filename: 'facture-FA-1.pdf',
+        content: Buffer.from('%PDF-demo'),
+        contentType: 'application/pdf',
+      },
+    ]);
+    expect(withInvoice.text).toContain('Votre facture est jointe');
+    expect(plain.text).not.toContain('facture');
+  });
+
   it('escapes customer-controlled text in the HTML', () => {
     const email = renderEmail(
       { template: 'ORDER_CONFIRMATION', to: 'a@example.test', data: confirmation },
