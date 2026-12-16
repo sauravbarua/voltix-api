@@ -14,6 +14,7 @@ const PUBLIC_GET_ENDPOINTS = [
   '/products/compare?slugs=iphone-17-pro,iphone-17-pro-max',
   '/products/iphone-17-pro',
   '/products/iphone-17-pro/related',
+  '/products/iphone-17-pro/reviews',
   '/search/suggestions?q=iph',
   '/sitemap',
 ];

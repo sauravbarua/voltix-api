@@ -1,5 +1,8 @@
 import { drizzle } from 'drizzle-orm/node-postgres';
+import { Pool } from 'pg';
 import { parseEnv } from '../../config/env.schema';
+import type { Database } from '../database.type';
+import { seedDemoData } from './seed-demo';
 import { seedCatalogProducts } from './seed-products';
 import { seedReference } from './seed-reference';
 import { buildSeedUsers, seedUsers } from './seed-users';
@@ -17,6 +20,17 @@ async function seed(): Promise<void> {
       return { newUsers, newProducts };
     });
     console.log(`Seed done. New users: ${added.newUsers}. New products: ${added.newProducts}`);
+    if (env.DEMO_PASSWORD) {
+      // The demo data goes through the project's own services, which expect the typed database.
+      const pool = new Pool({ connectionString: env.DATABASE_URL });
+      try {
+        const typed: Database = drizzle({ client: pool });
+        const demo = await seedDemoData(typed, env);
+        console.log(`Demo data done. New orders: ${demo.orders}. New reviews: ${demo.reviews}`);
+      } finally {
+        await pool.end();
+      }
+    }
   } finally {
     await db.$client.end();
   }

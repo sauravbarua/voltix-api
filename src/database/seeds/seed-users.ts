@@ -6,7 +6,7 @@ import type { SeedTransaction } from './seed-reference';
 type NewUser = typeof users.$inferInsert;
 
 // Fictional people; example.test is a reserved domain that never receives mail.
-const DEMO_CUSTOMERS = [
+export const DEMO_CUSTOMERS = [
   { email: 'camille.martin@example.test', firstName: 'Camille', lastName: 'Martin' },
   { email: 'lucas.bernard@example.test', firstName: 'Lucas', lastName: 'Bernard' },
   { email: 'chloe.dubois@example.test', firstName: 'Chloé', lastName: 'Dubois' },
