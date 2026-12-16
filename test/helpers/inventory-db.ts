@@ -18,10 +18,10 @@ const POOL_SIZE = 40;
 export async function startInventoryDb(): Promise<InventoryTestDb> {
   const database = await startTestDatabase();
   const pool = new Pool({ connectionString: database.url, max: POOL_SIZE });
-  // `pool.end()` returns before every socket has closed. On a slow machine the container then stops
-  // while a connection is still closing, and Postgres's "terminating connection" would surface as an
-  // uncaught error that fails the whole run. Its queries still reject normally; only this event is ignored.
-  pool.on('connect', (client) => client.on('error', () => undefined));
+  // `pool.end()` returns before every idle connection has closed. When the container stops right
+  // after, Postgres terminates those connections, and the pool re-emits that as an `error` event.
+  // An `error` event with no listener is thrown, and Vitest fails the whole run on it.
+  pool.on('error', () => undefined);
   const db: Database = drizzle({ client: pool });
   return {
     db,
