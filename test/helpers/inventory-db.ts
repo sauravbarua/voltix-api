@@ -18,6 +18,10 @@ const POOL_SIZE = 40;
 export async function startInventoryDb(): Promise<InventoryTestDb> {
   const database = await startTestDatabase();
   const pool = new Pool({ connectionString: database.url, max: POOL_SIZE });
+  // `pool.end()` returns before every socket has closed. On a slow machine the container then stops
+  // while a connection is still closing, and Postgres's "terminating connection" would surface as an
+  // uncaught error that fails the whole run. Its queries still reject normally; only this event is ignored.
+  pool.on('connect', (client) => client.on('error', () => undefined));
   const db: Database = drizzle({ client: pool });
   return {
     db,
