@@ -38,7 +38,10 @@
     "docker:reset": "docker compose -f compose.dev.yml down -v",
     "docker:build": "docker compose -f compose.dev.yml build api",
     "prepare": "husky",
-    "stripe:listen": "stripe listen --events checkout.session.completed,checkout.session.expired --forward-to localhost:4000/api/v1/webhooks/stripe"
+    "stripe:listen": "stripe listen --events checkout.session.completed,checkout.session.expired --forward-to localhost:4000/api/v1/webhooks/stripe",
+    "test:cov": "vitest run --coverage",
+    "openapi:export": "pnpm build && node --env-file-if-exists=.env dist/openapi-export.js",
+    "audit": "pnpm audit --audit-level high"
   },
   "lint-staged": {
     "*.{ts,mts,mjs}": [
@@ -90,6 +93,7 @@
     "@types/nodemailer": "8.0.2",
     "@types/pg": "8.23.1",
     "@types/supertest": "7.2.1",
+    "@vitest/coverage-v8": "5.1.2",
     "cross-env": "10.1.0",
     "drizzle-kit": "1.0.0-rc.6",
     "eslint": "10.16.0",

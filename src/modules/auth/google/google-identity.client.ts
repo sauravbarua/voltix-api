@@ -4,6 +4,15 @@ import { AppError } from '../../../common/errors/app-error';
 import { AppConfig } from '../../../config/app.config';
 import { GoogleIdentity, type GoogleProfile } from './google-identity';
 
+/**
+ * What went wrong, safe to log. The library appends the token or its payload after a colon
+ * ("Invalid token signature: eyJ...", "Token used too late, ...: {email...}"), so only the part
+ * before the first colon is kept. It still tells a wrong client secret from a replayed code.
+ */
+function reasonOf(error: unknown): string {
+  return error instanceof Error ? error.message.split(':')[0] : 'unknown error';
+}
+
 @Injectable()
 export class OAuth2GoogleIdentity extends GoogleIdentity {
   private readonly logger = new Logger(OAuth2GoogleIdentity.name);
@@ -47,10 +56,7 @@ export class OAuth2GoogleIdentity extends GoogleIdentity {
         familyName: payload.family_name ?? null,
       };
     } catch (error) {
-      // The message never contains the code or a token; it is what tells a wrong client secret from a replayed code.
-      this.logger.warn(
-        `Google sign-in failed: ${error instanceof Error ? error.message : 'unknown error'}`,
-      );
+      this.logger.warn(`Google sign-in failed: ${reasonOf(error)}`);
       throw new AppError('UNAUTHORIZED', 401, 'Google sign-in failed');
     }
   }

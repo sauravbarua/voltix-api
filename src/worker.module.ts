@@ -14,6 +14,7 @@ import { GuestCartCleanup } from './modules/cart/guest-cart-cleanup.service';
 import { InventoryModule } from './modules/inventory/inventory.module';
 import { OrderLifecycle } from './modules/orders/order-lifecycle';
 import { OrdersProcessor } from './modules/orders/orders.processor';
+import { ReconciliationService } from './modules/reconciliation/reconciliation.service';
 
 /** The worker process: no HTTP, only the queue processors. Later phases add theirs here. */
 @Module({
@@ -36,6 +37,7 @@ import { OrdersProcessor } from './modules/orders/orders.processor';
     HousekeepingScheduler,
     OrderLifecycle,
     OrdersProcessor,
+    ReconciliationService,
   ],
 })
 export class WorkerModule {}

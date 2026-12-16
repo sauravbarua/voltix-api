@@ -1,5 +1,6 @@
 import type { LoggerOptions } from 'pino';
 import type { Env } from '../../config/env.schema';
+import { redactRequestUrl } from './redact-url';
 
 export function buildLoggerOptions(nodeEnv: Env['NODE_ENV']): LoggerOptions {
   return {
@@ -15,6 +16,8 @@ export function buildLoggerOptions(nodeEnv: Env['NODE_ENV']): LoggerOptions {
       ],
       censor: '[REDACTED]',
     },
+    // pino-http hands this the standard serialized request, so only the URL and query need changing.
+    serializers: { req: redactRequestUrl },
     transport:
       nodeEnv === 'development'
         ? { target: 'pino-pretty', options: { singleLine: true } }

@@ -3,6 +3,7 @@ import { Logger } from '@nestjs/common';
 import type { Job } from 'bullmq';
 import { GuestCartCleanup } from '../../modules/cart/guest-cart-cleanup.service';
 import { OrderLifecycle } from '../../modules/orders/order-lifecycle';
+import { ReconciliationService } from '../../modules/reconciliation/reconciliation.service';
 import { QUEUE_NAMES } from '../queues/queue-names';
 import { HOUSEKEEPING_JOBS } from './housekeeping-jobs';
 
@@ -13,6 +14,7 @@ export class HousekeepingProcessor extends WorkerHost {
   constructor(
     private readonly guestCarts: GuestCartCleanup,
     private readonly orderLifecycle: OrderLifecycle,
+    private readonly reconciliation: ReconciliationService,
   ) {
     super();
   }
@@ -28,6 +30,13 @@ export class HousekeepingProcessor extends WorkerHost {
       case HOUSEKEEPING_JOBS.expireStaleOrders: {
         const expired = await this.orderLifecycle.expireStale();
         if (expired > 0) this.logger.log(`Expired ${expired} stale order(s)`);
+        return;
+      }
+      case HOUSEKEEPING_JOBS.reconcile: {
+        const report = await this.reconciliation.run();
+        this.logger.log(
+          `Reconciliation: ${report.pricesFixed} price(s) and ${report.ratingsFixed} rating(s) fixed, ${report.stockMismatches} stock mismatch(es)`,
+        );
         return;
       }
       default:

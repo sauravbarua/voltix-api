@@ -37,13 +37,18 @@ describe('the worker module', () => {
   // now depends on timing, so the test reads the schedulers only.
   const registered = async (queue: Queue) =>
     (await queue.getJobSchedulers())
-      .map((scheduler) => ({ key: scheduler.key, every: scheduler.every }))
+      .map((scheduler) => ({
+        key: scheduler.key,
+        every: scheduler.every,
+        pattern: scheduler.pattern,
+      }))
       .sort((a, b) => a.key.localeCompare(b.key));
 
   it('starts, and registers each repeating job once however many times a worker starts', async () => {
     const expected = [
       { key: 'delete-expired-guest-carts', every: FIVE_MINUTES_MS },
       { key: 'expire-stale-orders', every: FIVE_MINUTES_MS },
+      { key: 'reconcile-catalog-and-stock', pattern: '0 30 3 * * *' },
     ];
 
     const first = await bootWorker();

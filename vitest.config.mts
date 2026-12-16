@@ -30,6 +30,13 @@ export default defineConfig({
       ADMIN_PASSWORD: 'admin-password',
       BCRYPT_COST: '4',
     },
+    coverage: {
+      provider: 'v8',
+      // Listing the sources reports the files no test imports as well, not only the ones that ran.
+      include: ['src/**/*.ts'],
+      exclude: ['src/**/*.spec.ts', 'src/main.ts', 'src/worker.ts', 'src/openapi-export.ts'],
+      reporter: ['text-summary', 'html', 'lcov'],
+    },
   },
   // SWC emits the decorator metadata that Nest's dependency injection needs.
   plugins: [swc.vite({ module: { type: 'es6' } })],
