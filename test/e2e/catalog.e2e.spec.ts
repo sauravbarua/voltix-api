@@ -48,6 +48,8 @@ describe('public catalog API', () => {
     configureApp(app, app.get(AppConfig));
     await app.init();
     db = drizzle(database.url);
+    // The container stops while idle connections close; without a listener the pool's `error` event is thrown.
+    db.$client.on('error', () => undefined);
   });
 
   afterAll(async () => {

@@ -39,6 +39,8 @@ export async function startTestApp(
   configureApp(app, app.get(AppConfig));
   await app.init();
   const db = drizzle(database.url);
+  // The container stops while idle connections close; without a listener the pool's `error` event is thrown.
+  db.$client.on('error', () => undefined);
 
   return {
     app,
