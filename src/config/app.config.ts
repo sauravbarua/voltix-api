@@ -27,6 +27,9 @@ export class AppConfig {
   readonly stripeSecretKey: string;
   readonly stripeWebhookSecret: string;
   readonly checkoutReservationMinutes: number;
+  readonly cloudinaryCloudName: string;
+  readonly cloudinaryApiKey: string;
+  readonly cloudinaryApiSecret: string;
 
   constructor(env: Env) {
     this.nodeEnv = env.NODE_ENV;
@@ -55,5 +58,8 @@ export class AppConfig {
     this.stripeSecretKey = env.STRIPE_SECRET_KEY;
     this.stripeWebhookSecret = env.STRIPE_WEBHOOK_SECRET;
     this.checkoutReservationMinutes = env.CHECKOUT_RESERVATION_MINUTES;
+    this.cloudinaryCloudName = env.CLOUDINARY_CLOUD_NAME;
+    this.cloudinaryApiKey = env.CLOUDINARY_API_KEY;
+    this.cloudinaryApiSecret = env.CLOUDINARY_API_SECRET;
   }
 }

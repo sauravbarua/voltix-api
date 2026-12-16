@@ -103,6 +103,30 @@
     {
       "key": "adminOrderId",
       "value": ""
+    },
+    {
+      "key": "adminBrandId",
+      "value": ""
+    },
+    {
+      "key": "adminCategoryId",
+      "value": ""
+    },
+    {
+      "key": "adminAttributeId",
+      "value": ""
+    },
+    {
+      "key": "adminProductId",
+      "value": ""
+    },
+    {
+      "key": "adminVariantId",
+      "value": ""
+    },
+    {
+      "key": "adminImageId",
+      "value": ""
     }
   ],
   "event": [
@@ -1458,6 +1482,935 @@
                   "pm.test('delivered', () => {",
                   "  pm.response.to.have.status(200);",
                   "  pm.expect(pm.response.json().status).to.eql('DELIVERED');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Create brand",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/admin/brands",
+            "description": "A brand. The slug is made from the name unless you send one. Duplicate name or slug: 409 CONFLICT.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Marque démo {{$timestamp}}\",\n  \"description\": \"Marque de démonstration\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('brand created', () => {",
+                  "  pm.response.to.have.status(201);",
+                  "  pm.expect(pm.response.json().slug).to.be.a('string');",
+                  "  pm.collectionVariables.set('adminBrandId', pm.response.json().id);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "List brands (admin)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/admin/brands",
+            "description": "Every brand, by name."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('brands', () => {",
+                  "  pm.response.to.have.status(200);",
+                  "  pm.expect(pm.response.json()).to.be.an('array');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Update brand",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/admin/brands/{{adminBrandId}}",
+            "description": "Any of name, slug, description. An empty body is 400.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"description\": \"Nouvelle description\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('brand updated', () => {",
+                  "  pm.response.to.have.status(200);",
+                  "  pm.expect(pm.response.json().description).to.eql('Nouvelle description');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Upload brand logo",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/admin/brands/{{adminBrandId}}/logo",
+            "description": "Stores the logo under voltix/brands/<id>; a new upload replaces it. Body is form-data: key data (Text, {}) and key image (File, pick image.avif). JPEG, PNG, WebP or AVIF, 2 MB at most.",
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "data",
+                  "value": "{}",
+                  "type": "text"
+                },
+                {
+                  "key": "image",
+                  "type": "file",
+                  "src": "image.avif"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('logo stored', () => {",
+                  "  pm.response.to.have.status(200);",
+                  "  pm.expect(pm.response.json().logo.publicId).to.include('voltix/brands/');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Delete brand logo",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/admin/brands/{{adminBrandId}}/logo",
+            "description": "Removes the logo; the image is deleted from Cloudinary by the worker."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('logo removed', () => {",
+                  "  pm.response.to.have.status(200);",
+                  "  pm.expect(pm.response.json().logo).to.eql(null);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Create category",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/admin/categories",
+            "description": "A leaf category for the product below. parentId (optional) keeps the tree at 3 levels at most. Products belong to leaf categories.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Casques démo {{$timestamp}}\",\n  \"position\": 0\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('category created', () => {",
+                  "  pm.response.to.have.status(201);",
+                  "  pm.collectionVariables.set('adminCategoryId', pm.response.json().id);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "List categories (admin)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/admin/categories",
+            "description": "Every category, active or not, flat, with parentId."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('categories', () => {",
+                  "  pm.response.to.have.status(200);",
+                  "  pm.expect(pm.response.json()).to.be.an('array');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Update category",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/admin/categories/{{adminCategoryId}}",
+            "description": "Name, slug, description, parentId (move), position, isActive.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"position\": 3\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('category updated', () => {",
+                  "  pm.response.to.have.status(200);",
+                  "  pm.expect(pm.response.json().position).to.eql(3);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Upload category image",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/admin/categories/{{adminCategoryId}}/image",
+            "description": "Stores the image under voltix/categories/<id>. Body is form-data: key data (Text, {}) and key image (File, pick image.avif). JPEG, PNG, WebP or AVIF, 2 MB at most.",
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "data",
+                  "value": "{}",
+                  "type": "text"
+                },
+                {
+                  "key": "image",
+                  "type": "file",
+                  "src": "image.avif"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('image stored', () => {",
+                  "  pm.response.to.have.status(200);",
+                  "  pm.expect(pm.response.json().image.publicId).to.include('voltix/categories/');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Delete category image",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/admin/categories/{{adminCategoryId}}/image",
+            "description": "Removes the image; Cloudinary is cleaned by the worker."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('image removed', () => {",
+                  "  pm.response.to.have.status(200);",
+                  "  pm.expect(pm.response.json().image).to.eql(null);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Create attribute (variant axis)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/admin/categories/{{adminCategoryId}}/attributes",
+            "description": "A variant axis (scope VARIANT) or a spec (scope PRODUCT) of a leaf category. Types: NUMBER, TEXT, BOOLEAN, ENUM (needs enumValues).",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"key\": \"color\",\n  \"label\": \"Couleur\",\n  \"type\": \"ENUM\",\n  \"scope\": \"VARIANT\",\n  \"groupLabel\": \"Options\",\n  \"enumValues\": [\n    \"Noir\",\n    \"Blanc\"\n  ],\n  \"isFilterable\": true\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('attribute created', () => {",
+                  "  pm.response.to.have.status(201);",
+                  "  pm.collectionVariables.set('adminAttributeId', pm.response.json().id);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "List attributes",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/admin/categories/{{adminCategoryId}}/attributes",
+            "description": "The specs and axes of the category."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('attributes', () => {",
+                  "  pm.response.to.have.status(200);",
+                  "  pm.expect(pm.response.json()).to.be.an('array');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Update attribute",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/admin/attributes/{{adminAttributeId}}",
+            "description": "Label, group, unit, flags, position, enumValues. The key, type and scope never change. A value that products use cannot be removed from the list.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"label\": \"Teinte\",\n  \"enumValues\": [\n    \"Noir\",\n    \"Blanc\",\n    \"Rouge\"\n  ]\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('attribute updated', () => {",
+                  "  pm.response.to.have.status(200);",
+                  "  pm.expect(pm.response.json().label).to.eql('Teinte');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Create product",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/admin/products",
+            "description": "A DRAFT product with its specs, variants, axis values and opening stock (a RECEIPT movement), all or nothing. The category must be a leaf. The first variant has no axis: use Update variant, then Add variant to give it a colour.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"brandId\": \"{{adminBrandId}}\",\n  \"categoryId\": \"{{adminCategoryId}}\",\n  \"name\": \"Casque démo {{$timestamp}}\",\n  \"shortDescription\": \"Un casque de démonstration\",\n  \"description\": \"Un casque sans fil de démonstration.\",\n  \"variants\": [\n    {\n      \"sku\": \"VX-DEMO-{{$timestamp}}\",\n      \"priceCents\": 12900,\n      \"compareAtPriceCents\": 14900,\n      \"stock\": 10\n    }\n  ]\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('product created', () => {",
+                  "  pm.response.to.have.status(201);",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body.status).to.eql('DRAFT');",
+                  "  pm.expect(body.variants).to.have.length(1);",
+                  "  pm.collectionVariables.set('adminProductId', body.id);",
+                  "  pm.collectionVariables.set('adminVariantId', body.variants[0].id);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "List products (admin)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/admin/products?page=1&pageSize=20",
+              "host": ["{{baseUrl}}"],
+              "path": ["admin", "products"],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "pageSize",
+                  "value": "20"
+                }
+              ]
+            },
+            "description": "Drafts and archived products too. Filters: status, categoryId, search (name or slug)."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('products', () => {",
+                  "  pm.response.to.have.status(200);",
+                  "  pm.expect(pm.response.json()).to.have.all.keys('items', 'page', 'pageSize', 'total');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Get product (admin)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/admin/products/{{adminProductId}}",
+            "description": "Everything about one product: specs, variants with stock, images."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('product', () => {",
+                  "  pm.response.to.have.status(200);",
+                  "  pm.expect(pm.response.json().id).to.eql(pm.collectionVariables.get('adminProductId'));",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Update product",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/admin/products/{{adminProductId}}",
+            "description": "name, slug, brandId, shortDescription, description, specs (replaces all specs). The category cannot change.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"shortDescription\": \"Nouveau résumé\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('product updated', () => {",
+                  "  pm.response.to.have.status(200);",
+                  "  pm.expect(pm.response.json().shortDescription).to.eql('Nouveau résumé');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Update variant",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/admin/variants/{{adminVariantId}}",
+            "description": "Price, compareAt, SKU, EAN, position, isActive, axes (attributes + swatches). The stock changes only through the stock request. Run it before Add variant: with two variants every variant needs every axis.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"priceCents\": 11900,\n  \"attributes\": {\n    \"color\": \"Blanc\"\n  },\n  \"swatches\": {\n    \"color\": \"#ffffff\"\n  }\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('variant updated', () => {",
+                  "  pm.response.to.have.status(200);",
+                  "  pm.expect(pm.response.json().variants[0].attributes.color).to.eql('Blanc');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Add variant",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/admin/products/{{adminProductId}}/variants",
+            "description": "A new variant with its opening stock. Every variant needs a value for every axis, and no two share a combination (400 otherwise).",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"sku\": \"VX-DEMO-B-{{$timestamp}}\",\n  \"priceCents\": 12900,\n  \"stock\": 5,\n  \"attributes\": {\n    \"color\": \"Noir\"\n  },\n  \"swatches\": {\n    \"color\": \"#111111\"\n  }\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('variant added', () => {",
+                  "  pm.response.to.have.status(201);",
+                  "  pm.expect(pm.response.json().variants).to.have.length(2);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Set product status",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/admin/products/{{adminProductId}}/status",
+            "description": "DRAFT, ACTIVE or ARCHIVED. ACTIVE needs at least one active variant (409 otherwise). Only ACTIVE products are public.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"ACTIVE\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('active', () => {",
+                  "  pm.response.to.have.status(200);",
+                  "  pm.expect(pm.response.json().status).to.eql('ACTIVE');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Upload product image",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/admin/products/{{adminProductId}}/images",
+            "description": "One image per request. data: alt (required), position and variantId (optional). Body is form-data: key data (Text, JSON) and key image (File, pick image.avif). JPEG, PNG, WebP or AVIF, 2 MB at most.",
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "data",
+                  "value": "{\"alt\":\"Vue de face\",\"position\":0}",
+                  "type": "text"
+                },
+                {
+                  "key": "image",
+                  "type": "file",
+                  "src": "image.avif"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('image stored', () => {",
+                  "  pm.response.to.have.status(201);",
+                  "  const image = pm.response.json();",
+                  "  pm.expect(image.publicId).to.include('voltix/products/');",
+                  "  pm.collectionVariables.set('adminImageId', image.id);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Delete product image",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/admin/images/{{adminImageId}}",
+            "description": "Deletes the image row; the stored image is removed by the worker."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('image deleted', () => {",
+                  "  pm.response.to.have.status(204);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Receive stock",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/admin/variants/{{adminVariantId}}/stock",
+            "description": "A delivery: type RECEIPT, quantity at least 1, reason optional.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"type\": \"RECEIPT\",\n  \"quantity\": 5,\n  \"reason\": \"Livraison fournisseur\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('received', () => {",
+                  "  pm.response.to.have.status(200);",
+                  "  pm.expect(pm.response.json().stockAvailable).to.be.a('number');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Adjust stock",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/admin/variants/{{adminVariantId}}/stock",
+            "description": "A correction: type ADJUSTMENT, delta (not zero), reason required. It cannot take the stock below zero (409 INSUFFICIENT_STOCK).",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"type\": \"ADJUSTMENT\",\n  \"delta\": -1,\n  \"reason\": \"Casse\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('adjusted', () => {",
+                  "  pm.response.to.have.status(200);",
+                  "  pm.expect(pm.response.json().stockAvailable).to.be.a('number');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Stock movements",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/admin/variants/{{adminVariantId}}/stock-movements?page=1&pageSize=20",
+              "host": ["{{baseUrl}}"],
+              "path": ["admin", "variants", "{{adminVariantId}}", "stock-movements"],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "pageSize",
+                  "value": "20"
+                }
+              ]
+            },
+            "description": "The history of the variant, newest first."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('movements', () => {",
+                  "  pm.response.to.have.status(200);",
+                  "  pm.expect(pm.response.json().items).to.be.an('array');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Inventory (low stock)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/admin/inventory?lowStock=true&page=1&pageSize=20",
+              "host": ["{{baseUrl}}"],
+              "path": ["admin", "inventory"],
+              "query": [
+                {
+                  "key": "lowStock",
+                  "value": "true"
+                },
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "pageSize",
+                  "value": "20"
+                }
+              ]
+            },
+            "description": "Variants on sale, emptiest first. lowStock=true keeps those at 5 units or fewer."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('inventory', () => {",
+                  "  pm.response.to.have.status(200);",
+                  "  pm.expect(pm.response.json().items).to.be.an('array');",
                   "});"
                 ]
               }

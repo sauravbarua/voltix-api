@@ -15,6 +15,7 @@ import { AddressesModule } from './modules/addresses/addresses.module';
 import { AuthModule } from './modules/auth/auth.module';
 import { BrandsModule } from './modules/brands/brands.module';
 import { CartModule } from './modules/cart/cart.module';
+import { AdminCatalogModule } from './modules/admin-catalog/admin-catalog.module';
 import { CatalogModule } from './modules/catalog/catalog.module';
 import { CategoriesModule } from './modules/categories/categories.module';
 import { HealthModule } from './modules/health/health.module';
@@ -37,6 +38,7 @@ import { WebhooksModule } from './modules/webhooks/webhooks.module';
     MailModule,
     HealthModule,
     InventoryModule,
+    AdminCatalogModule,
     CategoriesModule,
     BrandsModule,
     ProductsModule,

@@ -12,3 +12,5 @@ allowBuilds:
   ssh2: false
   protobufjs: false
   msgpackr-extract: true
+minimumReleaseAgeExclude:
+  - cloudinary@2.12.0

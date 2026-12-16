@@ -63,6 +63,10 @@ export const envSchema = z
       .regex(/^whsec_\S+$/, 'must be a Stripe webhook signing secret (whsec_...)'),
     // How long a pending order holds its stock. Stripe refuses a session shorter than 30 minutes or longer than 24 hours.
     CHECKOUT_RESERVATION_MINUTES: z.coerce.number().int().min(30).max(1380).default(30),
+    // From the Cloudinary dashboard, API keys page. Product, brand and category images live there.
+    CLOUDINARY_CLOUD_NAME: z.string().trim().min(1),
+    CLOUDINARY_API_KEY: z.string().trim().min(1),
+    CLOUDINARY_API_SECRET: z.string().trim().min(1),
     ADMIN_EMAIL: z.string().trim().toLowerCase().pipe(z.email()),
     ADMIN_PASSWORD: password,
     // A blank value (as in .env.example) means "no demo customers".

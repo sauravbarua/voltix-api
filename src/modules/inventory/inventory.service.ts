@@ -13,6 +13,8 @@ interface Movement {
   actorUserId?: string;
 }
 
+type ReceiptMeta = Omit<Movement, 'type'>;
+
 /**
  * The only code that changes `product_variants.stock_available`. Every change writes its
  * movement in the same transaction, so the stock always equals the sum of the movements.
@@ -98,7 +100,17 @@ export class InventoryService {
   }
 
   /** Adds delivered units. Returns the new available stock. */
-  async receive(variantId: string, quantity: number): Promise<number> {
+  receive(variantId: string, quantity: number, meta: ReceiptMeta = {}): Promise<number> {
+    return this.db.transaction((tx) => this.receiveIn(variantId, quantity, tx, meta));
+  }
+
+  /** The same, inside the caller's transaction: a new variant and its opening stock commit together. */
+  async receiveIn(
+    variantId: string,
+    quantity: number,
+    tx: Transaction,
+    meta: ReceiptMeta = {},
+  ): Promise<number> {
     if (!Number.isInteger(quantity) || quantity < 1) {
       throw new AppError(
         'VALIDATION_ERROR',
@@ -106,7 +118,7 @@ export class InventoryService {
         'The received quantity must be a positive whole number',
       );
     }
-    return this.db.transaction((tx) => this.change(variantId, quantity, { type: 'RECEIPT' }, tx));
+    return this.change(variantId, quantity, { type: 'RECEIPT', ...meta }, tx);
   }
 
   /** Corrects the stock by a signed amount, with a reason. It cannot take the stock below zero. */

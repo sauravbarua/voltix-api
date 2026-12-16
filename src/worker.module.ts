@@ -2,6 +2,8 @@ import { Module } from '@nestjs/common';
 import { LoggingModule } from './common/logging/logging.module';
 import { AppConfigModule } from './config/config.module';
 import { DatabaseModule } from './database/database.module';
+import { AssetsModule } from './infrastructure/assets/assets.module';
+import { AssetsProcessor } from './infrastructure/assets/assets.processor';
 import { HousekeepingProcessor } from './infrastructure/housekeeping/housekeeping.processor';
 import { HousekeepingScheduler } from './infrastructure/housekeeping/housekeeping.scheduler';
 import { EmailProcessor } from './infrastructure/mail/email.processor';
@@ -22,8 +24,10 @@ import { OrdersProcessor } from './modules/orders/orders.processor';
     QueuesModule,
     InventoryModule,
     PaymentsModule,
+    AssetsModule,
   ],
   providers: [
+    AssetsProcessor,
     EmailProcessor,
     MailService,
     mailTransportProvider,

@@ -19,6 +19,9 @@ const valid = {
   GOOGLE_REDIRECT_URI: 'http://localhost:3000/auth/google/callback',
   STRIPE_SECRET_KEY: 'sk_test_abc123',
   STRIPE_WEBHOOK_SECRET: 'whsec_abc123',
+  CLOUDINARY_CLOUD_NAME: 'voltix-test',
+  CLOUDINARY_API_KEY: '123456789012345',
+  CLOUDINARY_API_SECRET: 'cloudinary-secret',
   ADMIN_EMAIL: 'Admin@Example.test',
   ADMIN_PASSWORD: 'admin-password',
 };
