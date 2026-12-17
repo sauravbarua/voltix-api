@@ -28,6 +28,7 @@
     "test:concurrency:demo": "cross-env CONCURRENCY_DEMO=1 vitest run inventory.demo --reporter=verbose",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "drizzle-kit migrate",
+    "db:migrate:dist": "pnpm build && node --env-file-if-exists=.env dist/database/migrate.js",
     "db:seed": "pnpm build && node --env-file-if-exists=.env dist/database/seeds/seed.js",
     "seed:images": "pnpm build && node --env-file-if-exists=.env dist/database/seeds/seed-images.js",
     "db:studio": "drizzle-kit studio",

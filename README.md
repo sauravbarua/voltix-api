@@ -386,6 +386,7 @@ Chaque script fonctionne avec `pnpm` sous Windows (cmd.exe) et dans Git Bash. Le
 | `test:concurrency:demo`   | Lance la démonstration de concurrence du stock                                                                                                                                                        |
 | `db:generate`             | Génère une migration à partir du schéma Drizzle                                                                                                                                                       |
 | `db:migrate`              | Applique les migrations à `DATABASE_URL`                                                                                                                                                              |
+| `db:migrate:dist`         | Compile, puis applique les migrations avec l'exécuteur compilé que l'image Docker utilise (sans `drizzle-kit`)                                                                                        |
 | `db:seed`                 | Compile, puis insère les données de référence, l'admin et, hors production, les produits. Avec `DEMO_PASSWORD`, ajoute des clients, commandes et avis de démonstration. Peut être relancé sans danger |
 | `seed:images`             | Envoie des images factices générées à Cloudinary et les rattache aux produits du seed                                                                                                                 |
 | `db:studio`               | Ouvre Drizzle Studio (en local uniquement, jamais exposé sur un serveur)                                                                                                                              |
@@ -447,7 +448,7 @@ Le worker est nécessaire pour les e-mails (codes de vérification, confirmation
 | `redis`    | `redis:8-alpine`         | 6379                              | AOF activé, données dans le volume `redis_data` |
 | `mailhog`  | `mailhog/mailhog:v1.0.1` | 1025 (SMTP), 8025 (interface web) | Capture tous les e-mails, n'en envoie aucun     |
 
-Le `Dockerfile` construit l'image de production en plusieurs étapes (base Node 26.15.0, dépendances installées depuis le lockfile, dépendances de production seulement dans la dernière étape, exécution avec l'utilisateur non privilégié `node`). La même image lance l'API (`node dist/main.js`) et le worker (autre commande). `pnpm docker:build` la construit sous le nom `voltix-api:local`. L'API et le worker ne sont pas démarrés par `docker:up` ; lancez-les avec `pnpm dev` et `pnpm worker:dev`.
+Le `Dockerfile` construit l'image de production en plusieurs étapes (base Node 26.15.0, dépendances installées depuis le lockfile, dépendances de production seulement dans la dernière étape, exécution avec l'utilisateur non privilégié `node`). La même image lance l'API (`node dist/main.js`) et le worker (autre commande). Elle contient aussi les migrations SQL, appliquées par `node dist/database/migrate.js` (l'image n'a pas `drizzle-kit`). `pnpm docker:build` la construit sous le nom `voltix-api:local`. L'API et le worker ne sont pas démarrés par `docker:up` ; lancez-les avec `pnpm dev` et `pnpm worker:dev`.
 
 ## Tests, couverture et CI
 

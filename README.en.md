@@ -386,6 +386,7 @@ Every script works with `pnpm` on Windows (cmd.exe) and in Git Bash. Scripts wit
 | `test:concurrency:demo`   | Run the inventory concurrency demonstration                                                                                                                                |
 | `db:generate`             | Generate a migration from the Drizzle schema                                                                                                                               |
 | `db:migrate`              | Apply the migrations to `DATABASE_URL`                                                                                                                                     |
+| `db:migrate:dist`         | Builds, then applies the migrations with the compiled runner that the Docker image uses (it needs no `drizzle-kit`)                                                        |
 | `db:seed`                 | Compile, then insert the reference data, the admin and, outside production, the products. With `DEMO_PASSWORD`, adds demo customers, orders and reviews. Safe to run again |
 | `seed:images`             | Upload generated placeholder images to Cloudinary and attach them to the seeded products                                                                                   |
 | `db:studio`               | Open Drizzle Studio (local only, never exposed on a server)                                                                                                                |
@@ -447,7 +448,7 @@ The worker is needed for emails (verification codes, confirmations) and for the 
 | `redis`    | `redis:8-alpine`         | 6379                              | AOF on, data in the `redis_data` volume |
 | `mailhog`  | `mailhog/mailhog:v1.0.1` | 1025 (SMTP), 8025 (web interface) | Captures every email, sends none        |
 
-The `Dockerfile` builds the production image in several stages (Node 26.15.0 base, dependencies installed from the lockfile, production dependencies only in the last stage, run as the unprivileged `node` user). The same image runs the API (`node dist/main.js`) and the worker (other command). `pnpm docker:build` builds it as `voltix-api:local`. The API and the worker are not started by `docker:up`; run them with `pnpm dev` and `pnpm worker:dev`.
+The `Dockerfile` builds the production image in several stages (Node 26.15.0 base, dependencies installed from the lockfile, production dependencies only in the last stage, run as the unprivileged `node` user). The same image runs the API (`node dist/main.js`) and the worker (other command). It also holds the SQL migrations, applied by `node dist/database/migrate.js` (the image has no `drizzle-kit`). `pnpm docker:build` builds it as `voltix-api:local`. The API and the worker are not started by `docker:up`; run them with `pnpm dev` and `pnpm worker:dev`.
 
 ## Tests, coverage and CI
 
