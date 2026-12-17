@@ -1,0 +1,56 @@
+name: Publish image
+
+# Runs only after the CI workflow succeeded on a push to main, and builds that exact commit.
+on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+    branches: [main]
+
+permissions:
+  contents: read
+  packages: write
+
+concurrency:
+  group: publish-image
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    if: github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      COMMIT: ${{ github.event.workflow_run.head_sha }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.workflow_run.head_sha }}
+
+      - name: Build the image
+        run: |
+          IMAGE="ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/voltix-api"
+          TAG="${COMMIT::12}"
+          echo "IMAGE=$IMAGE" >> "$GITHUB_ENV"
+          echo "TAG=$TAG" >> "$GITHUB_ENV"
+          docker build \
+            --label "org.opencontainers.image.source=https://github.com/${GITHUB_REPOSITORY}" \
+            --label "org.opencontainers.image.revision=${COMMIT}" \
+            --tag "$IMAGE:$TAG" --tag "$IMAGE:latest" .
+
+      - name: Check the image
+        run: |
+          expected="v$(cat .nvmrc)"
+          actual="$(docker run --rm --entrypoint node "$IMAGE:$TAG" --version)"
+          test "$actual" = "$expected" || { echo "Node is $actual but .nvmrc says $expected"; exit 1; }
+          leftovers="$(docker run --rm --entrypoint find "$IMAGE:$TAG" /app -maxdepth 1 -name '.env*')"
+          test -z "$leftovers" || { echo "Environment files in the image: $leftovers"; exit 1; }
+          docker run --rm --entrypoint sh "$IMAGE:$TAG" -c 'test -n "$(ls src/database/migrations)"'
+
+      - name: Push to GitHub Container Registry
+        env:
+          REGISTRY_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          echo "$REGISTRY_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          docker push "$IMAGE:$TAG"
+          docker push "$IMAGE:latest"

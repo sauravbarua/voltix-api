@@ -448,7 +448,7 @@ The worker is needed for emails (verification codes, confirmations) and for the 
 | `redis`    | `redis:8-alpine`         | 6379                              | AOF on, data in the `redis_data` volume |
 | `mailhog`  | `mailhog/mailhog:v1.0.1` | 1025 (SMTP), 8025 (web interface) | Captures every email, sends none        |
 
-The `Dockerfile` builds the production image in several stages (Node 26.15.0 base, dependencies installed from the lockfile, production dependencies only in the last stage, run as the unprivileged `node` user). The same image runs the API (`node dist/main.js`) and the worker (other command). It also holds the SQL migrations, applied by `node dist/database/migrate.js` (the image has no `drizzle-kit`). `pnpm docker:build` builds it as `voltix-api:local`. The API and the worker are not started by `docker:up`; run them with `pnpm dev` and `pnpm worker:dev`.
+The `Dockerfile` builds the production image in several stages (Node 26.15.0 base, dependencies installed from the lockfile, production dependencies only in the last stage, run as the unprivileged `node` user). The same image runs the API (`node dist/main.js`) and the worker (other command). It also holds the SQL migrations, applied by `node dist/database/migrate.js` (the image has no `drizzle-kit`). `pnpm docker:build` builds it as `voltix-api:local`. On `main`, once CI is green, the `Publish image` workflow pushes it to GitHub Container Registry as `ghcr.io/sauravbarua/voltix-api`, tagged with the first 12 characters of the commit SHA and `latest`. The package is public, so it holds code only and never a secret. The API and the worker are not started by `docker:up`; run them with `pnpm dev` and `pnpm worker:dev`.
 
 ## Tests, coverage and CI
 
