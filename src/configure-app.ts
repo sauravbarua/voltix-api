@@ -15,6 +15,9 @@ export function buildOpenApiDocument(app: INestApplication) {
 }
 
 export function configureApp(app: NestExpressApplication, config: AppConfig): void {
+  // In production one reverse proxy (nginx) is in front of the API. Trusting exactly one hop makes
+  // `request.ip`, which the throttler uses, the address that proxy saw, and ignores forged entries.
+  app.set('trust proxy', 1);
   app.use(helmet());
   app.use(cookieParser());
   app.enableCors({ origin: config.webOrigin, credentials: true });

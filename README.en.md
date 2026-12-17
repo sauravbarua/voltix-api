@@ -491,7 +491,7 @@ Node comes from `.nvmrc` and pnpm from the `packageManager` field, so CI cannot 
 - Google sign-in errors are logged without the token or payload text that the library puts in its messages.
 - Uploads are limited to 2 MB and to JPEG, PNG, WebP and AVIF, checked by their **first bytes**, not by the declared type.
 - `pnpm run audit` checks the dependencies. At the time of writing (December 2026) it reports a few low and moderate advisories, all in development-only dependencies (Testcontainers and the Nest CLI), and none in production dependencies (`pnpm audit --prod`).
-- Behind a reverse proxy, Express must be told to trust the proxy, otherwise the throttler sees the proxy's address for every visitor. This is decided with the deployment, not in the code yet.
+- The API trusts exactly one reverse proxy (`trust proxy` is 1), so the rate limits use the visitor address from `X-Forwarded-For`. The API port is never published: a client that reached it directly could forge that header.
 
 ## Limits
 

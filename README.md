@@ -491,7 +491,7 @@ Node vient de `.nvmrc` et pnpm du champ `packageManager`, donc la CI ne peut pas
 - Les erreurs de connexion Google sont journalisées sans le jeton ni le texte de charge que la bibliothèque met dans ses messages.
 - Les envois de fichiers sont limités à 2 Mo et aux formats JPEG, PNG, WebP et AVIF, vérifiés par leurs **premiers octets** et non par le type déclaré.
 - `pnpm run audit` contrôle les dépendances. À la date de rédaction (décembre 2026), il signale quelques avis de sévérité faible ou modérée, tous dans des dépendances de développement (Testcontainers et la CLI Nest), et aucun dans les dépendances de production (`pnpm audit --prod`).
-- Derrière un reverse proxy, Express doit être configuré pour faire confiance au proxy, sinon le throttler voit l'adresse du proxy pour chaque visiteur. Cela se décide avec le déploiement, pas encore dans le code.
+- L'API fait confiance à exactement un reverse proxy (`trust proxy` vaut 1), donc les limites de débit utilisent l'adresse du visiteur dans `X-Forwarded-For`. Le port de l'API n'est jamais publié : un client qui l'atteindrait directement pourrait falsifier cet en-tête.
 
 ## Limites
 
