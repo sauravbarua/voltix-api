@@ -3,6 +3,7 @@ import { Pool } from 'pg';
 import { parseEnv } from '../../config/env.schema';
 import type { Database } from '../database.type';
 import { seedDemoData } from './seed-demo';
+import { shouldSeedCatalog } from './seed-options';
 import { seedCatalogProducts } from './seed-products';
 import { seedReference } from './seed-reference';
 import { buildSeedUsers, seedUsers } from './seed-users';
@@ -15,8 +16,10 @@ async function seed(): Promise<void> {
     const added = await db.transaction(async (tx) => {
       await seedReference(tx);
       const newUsers = await seedUsers(tx, rows);
-      // Production gets the reference data and the users only.
-      const newProducts = env.NODE_ENV === 'production' ? 0 : await seedCatalogProducts(tx);
+      // Production gets the reference data and the users only, unless `--with-catalog` is passed.
+      const newProducts = shouldSeedCatalog(env.NODE_ENV, process.argv)
+        ? await seedCatalogProducts(tx)
+        : 0;
       return { newUsers, newProducts };
     });
     console.log(`Seed done. New users: ${added.newUsers}. New products: ${added.newProducts}`);
