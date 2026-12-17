@@ -96,6 +96,13 @@ export const envSchema = z
         message: 'a live key is refused: this project runs in Stripe test mode only',
       });
     }
+    if (env.SWAGGER_ENABLED) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['SWAGGER_ENABLED'],
+        message: 'must be false in production (the API documentation is not public)',
+      });
+    }
     if (!env.SMTP_USER) {
       ctx.addIssue({
         code: 'custom',

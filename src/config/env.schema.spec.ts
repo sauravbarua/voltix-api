@@ -198,6 +198,7 @@ describe('env schema', () => {
       'ADMIN_PASSWORD',
     );
     expect(() => parseEnv({ ...production, BCRYPT_COST: '10' })).toThrow('BCRYPT_COST');
+    expect(() => parseEnv({ ...production, SWAGGER_ENABLED: 'true' })).toThrow('SWAGGER_ENABLED');
   });
 
   it('requires SMTP credentials in production', () => {
