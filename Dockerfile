@@ -1,7 +1,7 @@
 # syntax=docker/dockerfile:1
 FROM ghcr.io/pnpm/pnpm:12.25.1 AS pnpm
 
-FROM node:26.13.1-trixie-slim AS base
+FROM node:26.15.0-trixie-slim AS base
 COPY --from=pnpm /opt/pnpm /opt/pnpm
 RUN ln -s /opt/pnpm/pnpm /usr/local/bin/pnpm
 WORKDIR /app
@@ -20,7 +20,7 @@ RUN pnpm run build
 FROM manifests AS prod-deps
 RUN pnpm install --frozen-lockfile --prod
 
-FROM node:26.13.1-trixie-slim AS runtime
+FROM node:26.15.0-trixie-slim AS runtime
 ENV NODE_ENV=production
 WORKDIR /app
 COPY --from=prod-deps /app/node_modules ./node_modules

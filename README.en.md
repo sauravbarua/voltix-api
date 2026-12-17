@@ -49,7 +49,7 @@ Customers have the role `CUSTOMER`. The administrator has the role `ADMIN` and i
 
 | Area              | Choice                                                                                   |
 | ----------------- | ---------------------------------------------------------------------------------------- |
-| Runtime           | Node.js 26.13.1, pnpm 12.25.1, TypeScript 6 (strict)                                     |
+| Runtime           | Node.js 26.15.0, pnpm 12.25.1, TypeScript 6 (strict)                                     |
 | Framework         | NestJS (Express adapter), a modular monolith                                             |
 | Database          | PostgreSQL 18 with `pg_trgm` and `unaccent`; Drizzle ORM v1 RC through `@nestjs/drizzle` |
 | Queues            | Redis (AOF on) and BullMQ                                                                |
@@ -404,7 +404,7 @@ A test checks that this table and the `scripts` of `package.json` list the same 
 
 ## Local setup
 
-Requirements on Windows with Git Bash: **Node.js 26.13.1** (the version in `.nvmrc`), **pnpm 12.25.1** (`corepack enable` picks it from `packageManager`), and **Docker Desktop** running (for the containers and for the tests). Optional: the Stripe CLI, for payments.
+Requirements on Windows with Git Bash: **Node.js 26.15.0** (the version in `.nvmrc`), **pnpm 12.25.1** (`corepack enable` picks it from `packageManager`), and **Docker Desktop** running (for the containers and for the tests). Optional: the Stripe CLI, for payments.
 
 ```bash
 # 1. Install
@@ -447,7 +447,7 @@ The worker is needed for emails (verification codes, confirmations) and for the 
 | `redis`    | `redis:8-alpine`         | 6379                              | AOF on, data in the `redis_data` volume |
 | `mailhog`  | `mailhog/mailhog:v1.0.1` | 1025 (SMTP), 8025 (web interface) | Captures every email, sends none        |
 
-The `Dockerfile` builds the production image in several stages (Node 26.13.1 base, dependencies installed from the lockfile, production dependencies only in the last stage, run as the unprivileged `node` user). The same image runs the API (`node dist/main.js`) and the worker (other command). `pnpm docker:build` builds it as `voltix-api:local`. The API and the worker are not started by `docker:up`; run them with `pnpm dev` and `pnpm worker:dev`.
+The `Dockerfile` builds the production image in several stages (Node 26.15.0 base, dependencies installed from the lockfile, production dependencies only in the last stage, run as the unprivileged `node` user). The same image runs the API (`node dist/main.js`) and the worker (other command). `pnpm docker:build` builds it as `voltix-api:local`. The API and the worker are not started by `docker:up`; run them with `pnpm dev` and `pnpm worker:dev`.
 
 ## Tests, coverage and CI
 
@@ -507,7 +507,7 @@ Node comes from `.nvmrc` and pnpm from the `packageManager` field, so CI cannot 
 | Symptom                                                              | Cause and fix                                                                                                                                                                                       |
 | -------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `Invalid environment configuration:` at start                        | The message lists each missing or invalid variable. Fix them in `.env`. In production, a live Stripe key, a blank `SMTP_USER`, a short admin password or a low `BCRYPT_COST` are refused on purpose |
-| `Unsupported engine` or a pnpm version error on install              | `engine-strict` is on. Use Node 26.13.1 and pnpm 12.25.1 (`corepack enable`)                                                                                                                        |
+| `Unsupported engine` or a pnpm version error on install              | `engine-strict` is on. Use Node 26.15.0 and pnpm 12.25.1 (`corepack enable`)                                                                                                                        |
 | `POSTGRES_PASSWORD` is not set, when running `docker:up`             | Copy `.env.example` to `.env` and fill the three `POSTGRES_*` values                                                                                                                                |
 | Cannot connect to Postgres                                           | `pnpm docker:ps` should show the services healthy. `DATABASE_URL` must use the same user, password and database as the `POSTGRES_*` values                                                          |
 | Port 5432, 6379, 1025 or 8025 already in use                         | Another Postgres, Redis or MailHog is running. Stop it, or change the port mapping in `compose.dev.yml`                                                                                             |
